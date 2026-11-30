@@ -251,6 +251,16 @@ nav.tabs .side-install{display:none}
 .pk:active{background:var(--accent-bg);border-color:var(--accent)}
 .pk svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pad-a{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+
+.srows{display:grid;gap:6px;margin-top:var(--sp-3)}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.sn{font:600 14px var(--font-display);color:var(--text-2)}.srow.done .sn{color:var(--text)}
+.skg{height:46px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:600 var(--fs-md) var(--font-display);cursor:pointer;touch-action:manipulation;padding:0 12px}
+.skg .mut{font-weight:500}.skg.on{border-color:rgb(255 121 0/.55)}
+.schk{width:52px;height:46px;border-radius:var(--r-sm);border:2px solid var(--border);background:var(--surface-2);color:var(--text-2);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.schk svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.schk[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
+@media(min-width:1024px){.srows{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
 </style>
 </head>
 <body>
@@ -390,6 +400,7 @@ function histSet(id,patch){const d=dateKey(view.day),H=S.hist[id]=S.hist[id]||[]
 function prev(id){const d=dateKey(view.day),h=(S.hist[id]||[]).filter(x=>x.d<d);return h[h.length-1]}
 function advice(id,home){const p=prev(id);if(!p)return"";
 if(loaded(id,home)){if(!p.kg)return"";const kg=num(p.kg),big=["squat","presse"].includes(EX[id].ref||id);if(!(kg>0))return"";
+const ps=(p.s||[]).filter(x=>num(x)>0).map(num);if(ps.length>1&&new Set(ps).size>1){const st=ps.map(kgs).join(" · ");return p.feel==="facile"?`Dernière fois ${st} kg, facile : ajoute ${big?5:"2,5"} kg à chaque série`:p.feel==="dur"?`Dernière fois ${st} kg, dur : garde les mêmes charges`:`Dernière fois ${st} kg : mêmes charges, une répétition de plus`}
 if(p.feel==="facile")return `Dernière fois ${kgs(kg)} kg, facile : vise ${kgs(kg+(big?5:2.5))} kg`;
 if(p.feel==="dur")return `Dernière fois ${kgs(kg)} kg, dur : reste à ${kgs(kg)} kg`;
 return `Dernière fois ${kgs(kg)} kg : même charge, une répétition de plus`}
@@ -412,8 +423,7 @@ return `<article class="card"><div class="ex"><button class="thumb" data-act="op
 ${e.h?`<button class="swap" data-act="swap" data-id="${id}" aria-label="Passer à la version ${home?"salle":"maison"}">${IC.swap}${home?"Salle":"Maison"}</button>`:""}</div>
 ${adv?`<p class="adv">${adv}</p>`:""}
 <details><summary>${home?"Photos et exécution":bare?"Vidéos":e.eq?"Photos, réglages et exécution":"Photos et exécution"}</summary>${info}</details>
-<div class="sets"><span class="s mut" style="margin-right:4px">Séries</span>${Array.from({length:ds.ser},(_,j)=>`<button class="set" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${j+1}</button>`).join("")}
-${ld?`<button class="kg kgb${lg.kg?" on":""}" data-act="kg" data-id="${id}" aria-label="Charge pour ${nm} : ${lg.kg?esc(kgs(num(lg.kg)))+" kg":"à noter"}">${lg.kg?esc(kgs(num(lg.kg)))+" kg":`<span class="mut">${pv&&pv.kg?esc(kgs(num(pv.kg)))+" kg":ds.kg?esc(kgs(num(ds.kg)))+" kg":"kg"}</span>`}</button>`:""}</div>
+${ld?setRows(id,ds,lg,pv,nm):`<div class="sets"><span class="s mut" style="margin-right:4px">Séries</span>${Array.from({length:ds.ser},(_,j)=>`<button class="set" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${j+1}</button>`).join("")}</div>`}
 <div class="feel" role="group" aria-label="Ressenti sur ${nm}"><span class="s mut">Ressenti</span>${[["facile","Facile"],["ok","Bien"],["dur","Dur"]].map(([k,l])=>`<button class="chip" data-act="feel" data-id="${id}" data-v="${k}" aria-pressed="${lg.feel===k}">${l}</button>`).join("")}</div></article>`}
 function weighCard(){const W=S.weights,last=W[W.length-1];
 return `<section class="card"><h3>Pesée de la semaine</h3><p class="s mut">Le matin à jeun, une fois par semaine. Les calories s’ajustent selon ton évolution.</p><button class="btn pri" data-act="wpad" style="width:100%">Noter mon poids</button>${W.length?`<p class="note">${W.slice(-4).map(w=>`${w.d.slice(8,10)}/${w.d.slice(5,7)} : ${kgs(w.kg)} kg`).join(" · ")}</p>`:""}${S.kcalAdj?`<p class="note">Ajustement en cours : ${S.kcalAdj>0?"+":"−"}${Math.abs(S.kcalAdj)} kcal par jour.</p>`:""}</section>`}
@@ -846,12 +856,20 @@ function padHTML(){const o=PAD.o;return `<div class="pad"><p class="pad-t">${o.t
 <div class="pad-st">${o.steps.map(d=>`<button class="btn" data-act="pad-step" data-d="${d}">${d>0?"+":"−"}${padFmt(Math.abs(d))}</button>`).join("")}</div>
 <div class="pad-k">${["1","2","3","4","5","6","7","8","9",",","0","del"].map(k=>`<button class="pk" data-act="pad-k" data-k="${k}" aria-label="${k==="del"?"Effacer":k===","?"Virgule":k}">${k==="del"?IC_DEL:k}</button>`).join("")}</div>
 <p class="err" id="e-pad" style="text-align:center"></p><div class="pad-a"><button class="btn ghost" data-act="pad-clear">Vider</button><button class="btn pri" data-act="pad-ok">Valider</button></div></div>`}
-function openPad(o){PAD.o=o;PAD.v=o.val!==undefined&&o.val!==null&&o.val!==""?padFmt(num(o.val)):"";const el=$("#isheet");if(!el)return;el.dataset.mode="pad";el.setAttribute("aria-label",o.label||"Saisie du poids");el.querySelector(".is-panel").innerHTML=nb(padHTML());el.hidden=false}
+function openPad(o){PAD.o=o;PAD.fresh=!!o.fresh;PAD.v=o.val!==undefined&&o.val!==null&&o.val!==""?padFmt(num(o.val)):"";const el=$("#isheet");if(!el)return;el.dataset.mode="pad";el.setAttribute("aria-label",o.label||"Saisie du poids");el.querySelector(".is-panel").innerHTML=nb(padHTML());el.hidden=false}
 function padShow(){const v=$("#padv");if(v)v.textContent=PAD.v||"0";const e=$("#e-pad");if(e)e.textContent=""}
-function padKey(k){let v=PAD.v;if(k==="del")v=v.slice(0,-1);else if(k===","){if(!v.includes(","))v=(v||"0")+","}else{if(v.includes(",")&&v.split(",")[1].length>=2)return;if(v==="0")v="";if(v.replace(",","").length>=5)return;v+=k}PAD.v=v;padShow()}
-function padStep(d){const b=PAD.v?num(PAD.v):num(PAD.o.base)||0;PAD.v=padFmt(Math.max(0,b+d));padShow()}
+function padKey(k){let v=PAD.v;if(PAD.fresh&&k!=="del")v="";PAD.fresh=false;if(k==="del")v=v.slice(0,-1);else if(k===","){if(!v.includes(","))v=(v||"0")+","}else{if(v.includes(",")&&v.split(",")[1].length>=2)return;if(v==="0")v="";if(v.replace(",","").length>=5)return;v+=k}PAD.v=v;padShow()}
+function padStep(d){PAD.fresh=false;const b=PAD.v?num(PAD.v):num(PAD.o.base)||0;PAD.v=padFmt(Math.max(0,b+d));padShow()}
 function padOk(){const v=PAD.v?Math.round(num(PAD.v)*100)/100:"",err=PAD.o.ok(v);if(err){const e=$("#e-pad");if(e)e.textContent=err;return}closeSheet()}
 document.addEventListener("keydown",ev=>{const el=$("#isheet");if(!el||el.hidden||el.dataset.mode!=="pad")return;const k=ev.key;if(/^[0-9]$/.test(k))padKey(k);else if(k===","||k===".")padKey(",");else if(k==="Backspace")padKey("del");else if(k==="Enter")padOk();else if(k==="Escape")closeSheet();else return;ev.preventDefault()});
+// ===== Une charge par série =====
+const IC_CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const setVal=(lg,j)=>lg.sk?(lg.sk[j]||""):(lg.kg&&j<Math.max(lg.done||0,1)?lg.kg:"");
+function setSug(lg,j,pv,pk,inc){const up=x=>inc&&num(x)>0?String(num(x)+inc):x;if(pv&&pv.s&&pv.s[j])return up(pv.s[j]);if(j>0){const v=setVal(lg,j-1)||setSug(lg,j-1,pv,pk,inc);if(v)return v}if(pv&&pv.s){const l=pv.s.filter(Boolean);if(l.length)return up(l[l.length-1])}return pv&&pv.kg?up(pv.kg):pk||""}
+function setRows(id,ds,lg,pv,nm){const done=lg.done||0,inc=pv&&pv.feel==="facile"?(["squat","presse"].includes(EX[id].ref||id)?5:2.5):0;return `<div class="srows" role="group" aria-label="Séries de ${nm}">${Array.from({length:ds.ser},(_,j)=>{const v=setVal(lg,j),sg=v?"":setSug(lg,j,pv,ds.kg,inc);
+return `<div class="srow${j<done?" done":""}"><span class="sn">Série ${j+1}</span><button class="skg${v?" on":""}" data-act="skg" data-id="${id}" data-n="${j+1}" data-sug="${esc(sg)}" aria-label="Charge de la série ${j+1} : ${v?esc(kgs(num(v)))+" kg":"à noter"}">${v?esc(kgs(num(v)))+" kg":`<span class="mut">${sg?esc(kgs(num(sg)))+" kg":"kg"}</span>`}</button><button class="schk" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${IC_CHK}</button></div>`}).join("")}</div>`}
+function setMig(lg){if(!lg.sk){const n=Math.max(lg.done||0,lg.kg?1:0);lg.sk=Array.from({length:n},()=>lg.kg||"")}return lg.sk}
+function setTop(id,lg){const t=Math.max(0,...lg.sk.map(num).filter(x=>x>0));lg.kg=t?String(t):"";histSet(id,{kg:lg.kg||undefined,s:lg.sk.slice(),feel:lg.feel})}
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -919,6 +937,11 @@ else if(a==="install"){if(!DK&&BIP){closeSheet();BIP.prompt();BIP.userChoice.the
 else if(a==="mode"){view.mode=b.dataset.m;view.swap={};render()}
 else if(a==="swap"){view.swap[b.dataset.id]=!view.swap[b.dataset.id];render()}
 else if(a==="open"){const dt=b.closest("article").querySelector("details");dt.open=!dt.open}
+else if(a==="set"&&b.closest(".srows")){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),sk=setMig(lg),was=(lg.done||0)>=n;lg.done=was?n-1:n;
+if(!was){const bs=b.closest(".srows").querySelectorAll(".skg");for(let k=0;k<n;k++)if(!sk[k]){const sg=bs[k]&&bs[k].dataset.sug;sk[k]=sg?String(num(sg)):(sk[k]||"")}}setTop(id,lg);save();render()}
+else if(a==="skg"){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),pv=prev(id),e=EX[id],cur=setVal(lg,n-1);
+openPad({title:`Série ${n} : ${e?(isHome(id)&&hv(id)?hv(id).n:e.n):""}`,label:`Charge de la série ${n}`,sub:pv&&pv.s&&pv.s.some(Boolean)?`Dernière fois : ${pv.s.filter(Boolean).map(x=>esc(kgs(num(x)))).join(" · ")} kg`:pv&&pv.kg?`Dernière fois : ${esc(kgs(num(pv.kg)))} kg${pv.feel==="facile"?", c’était facile":pv.feel==="dur"?", c’était dur":""}`:"Première fois : note la charge que tu prends",val:cur||b.dataset.sug,fresh:!!(cur||b.dataset.sug),base:cur||b.dataset.sug,steps:[-2.5,-1,1,2.5],
+ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id),sk=setMig(l);while(sk.length<n)sk.push("");sk[n-1]=v===""?"":String(v);if(v!=="")l.done=Math.max(l.done||0,n);setTop(id,l);save();render()}})}
 else if(a==="set"){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id);lg.done=(lg.done||0)>=n?n-1:n;save();b.closest(".sets").querySelectorAll(".set").forEach((x,j)=>x.setAttribute("aria-pressed",j<lg.done))}
 else if(a==="feel"){const id=b.dataset.id,v=b.dataset.v,lg=logOf(id);lg.feel=lg.feel===v?null:v;histSet(id,{feel:lg.feel,kg:lg.kg||undefined});save();b.parentNode.querySelectorAll("[data-act=feel]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===lg.feel))}
 else if(a==="rate"){const k=dateKey(view.day),v=+b.dataset.v;if(S.ratings[k]===v)delete S.ratings[k];else S.ratings[k]=v;save();b.parentNode.querySelectorAll("[data-act=rate]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===S.ratings[k]));if(S.ratings[k])flash("Noté. Le volume s’ajuste sur tes 3 dernières séances.")}
@@ -942,7 +965,7 @@ else if(a==="kg"){const id=b.dataset.id,e=EX[id],lg=logOf(id),pv=prev(id),k=(S.l
 else if(a==="wpad"){const W=S.weights,last=W[W.length-1];openPad({title:"Ton poids ce matin",label:"Ton poids en kg",sub:last?`Dernière pesée : ${esc(kgs(last.kg))} kg`:"",val:"",base:last?last.kg:S.profile.poids,steps:[-.5,-.1,.1,.5],ok:v=>{if(!(v>=35&&v<=200))return "Indique un poids entre 35 et 200 kg.";flash(addWeight(Math.round(v*10)/10));render()}})}
 else if(a==="pad-k"){padKey(b.dataset.k)}
 else if(a==="pad-step"){padStep(+b.dataset.d)}
-else if(a==="pad-clear"){PAD.v="";padShow()}
+else if(a==="pad-clear"){PAD.v="";PAD.fresh=false;padShow()}
 else if(a==="pad-ok"){padOk()}
 else if(a==="music-paste"){navigator.clipboard.readText().then(t=>{const i=$("#m-url");if(i){i.value=(t||"").trim();$("#e-murl").textContent=""}},()=>{const i=$("#m-url");if(i)i.focus()})}
 else if(a==="music-go"){const v=($("#m-url").value||"").trim(),u=normMusic(v);if(!u){$("#e-murl").textContent=v?"Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://":"Colle d’abord le lien de ta playlist.";return}S.profile.music=u;S.profile._t=Date.now();save();closeSheet();if($("#musicCard"))render();openMusic()}
