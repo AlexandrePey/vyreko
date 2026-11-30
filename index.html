@@ -238,6 +238,19 @@ nav.tabs .side-install{display:none}
 .xl .mut{font-size:13px}
 @media(min-width:1024px){.imp-x{grid-template-columns:minmax(0,1fr) 72px 116px 96px 40px}.imp-fn{grid-column:auto}.imp-x .ib{grid-column:5;grid-row:1}}
 .hero-acts{display:flex;gap:8px;margin-top:10px;max-width:440px}.hero-acts .recap-btn{margin-top:0;width:auto;min-width:0;flex:1 1 auto;padding:0 14px}.hero-acts .mus{flex:0 0 auto;background:var(--vy-red);border-color:var(--vy-red);color:var(--vy-black);font-weight:700}.hero-acts .mus:active{background:#DC2626;border-color:#DC2626}
+
+.kgb{min-height:44px;min-width:96px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:0 14px;cursor:pointer;font:600 var(--fs-md) var(--font-display);touch-action:manipulation}
+.kgb .mut{font-weight:500}.kgb.on{border-color:rgb(255 121 0/.55)}
+.pad-t{font:700 var(--fs-lg) var(--font-display);margin:0;letter-spacing:-.01em}
+.pad-v{font:700 46px/1 var(--font-display);text-align:center;margin:18px 0 14px;letter-spacing:-.02em}
+.pad-v small{font-size:18px;color:var(--text-2);font-weight:600}
+.pad-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad-st .btn{min-height:44px;padding:0;font-size:15px;touch-action:manipulation}
+.pad-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pk{min-height:56px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:600 24px var(--font-display);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:grid;place-items:center;padding:0}
+.pk:active{background:var(--accent-bg);border-color:var(--accent)}
+.pk svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad-a{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -400,10 +413,10 @@ ${e.h?`<button class="swap" data-act="swap" data-id="${id}" aria-label="Passer �
 ${adv?`<p class="adv">${adv}</p>`:""}
 <details><summary>${home?"Photos et exécution":bare?"Vidéos":e.eq?"Photos, réglages et exécution":"Photos et exécution"}</summary>${info}</details>
 <div class="sets"><span class="s mut" style="margin-right:4px">Séries</span>${Array.from({length:ds.ser},(_,j)=>`<button class="set" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${j+1}</button>`).join("")}
-${ld?`<input class="kg" data-kg="${id}" inputmode="decimal" placeholder="${pv&&pv.kg?esc(pv.kg)+" kg":ds.kg?esc(kgs(num(ds.kg)))+" kg":"kg"}" value="${esc(lg.kg||"")}" aria-label="Charge en kg pour ${nm}">`:""}</div>
+${ld?`<button class="kg kgb${lg.kg?" on":""}" data-act="kg" data-id="${id}" aria-label="Charge pour ${nm} : ${lg.kg?esc(kgs(num(lg.kg)))+" kg":"à noter"}">${lg.kg?esc(kgs(num(lg.kg)))+" kg":`<span class="mut">${pv&&pv.kg?esc(kgs(num(pv.kg)))+" kg":ds.kg?esc(kgs(num(ds.kg)))+" kg":"kg"}</span>`}</button>`:""}</div>
 <div class="feel" role="group" aria-label="Ressenti sur ${nm}"><span class="s mut">Ressenti</span>${[["facile","Facile"],["ok","Bien"],["dur","Dur"]].map(([k,l])=>`<button class="chip" data-act="feel" data-id="${id}" data-v="${k}" aria-pressed="${lg.feel===k}">${l}</button>`).join("")}</div></article>`}
 function weighCard(){const W=S.weights,last=W[W.length-1];
-return `<section class="card"><h3>Pesée de la semaine</h3><p class="s mut">Le matin à jeun, une fois par semaine. Les calories s’ajustent selon ton évolution.</p><div style="display:flex;gap:8px;align-items:center"><input id="wkg" inputmode="decimal" placeholder="${last?esc(kgs(last.kg)):esc(kgs(S.profile.poids))} kg" aria-label="Ton poids en kg" style="flex:1"><button class="btn pri" data-act="weigh" style="font-size:15px">Enregistrer</button></div><p class="err" id="e-w"></p>${W.length?`<p class="note">${W.slice(-4).map(w=>`${w.d.slice(8,10)}/${w.d.slice(5,7)} : ${kgs(w.kg)} kg`).join(" · ")}</p>`:""}${S.kcalAdj?`<p class="note">Ajustement en cours : ${S.kcalAdj>0?"+":"−"}${Math.abs(S.kcalAdj)} kcal par jour.</p>`:""}</section>`}
+return `<section class="card"><h3>Pesée de la semaine</h3><p class="s mut">Le matin à jeun, une fois par semaine. Les calories s’ajustent selon ton évolution.</p><button class="btn pri" data-act="wpad" style="width:100%">Noter mon poids</button>${W.length?`<p class="note">${W.slice(-4).map(w=>`${w.d.slice(8,10)}/${w.d.slice(5,7)} : ${kgs(w.kg)} kg`).join(" · ")}</p>`:""}${S.kcalAdj?`<p class="note">Ajustement en cours : ${S.kcalAdj>0?"+":"−"}${Math.abs(S.kcalAdj)} kcal par jour.</p>`:""}</section>`}
 function weighDue(){const l=S.weights[S.weights.length-1];return !l||(new Date(TODAY)-new Date(l.d))/864e5>=7}
 function rToday(){const p=S.profile,d=view.day,sid=plan()[d],n=nut(d),lbl=d===today?"Aujourd’hui":JOURS[d],wk=weekIdx();
 const top=`<div class="top">${LOGOIMG}<span class="s mut">Salut ${esc(p.prenom)||"toi"}</span></div>${dayRow(d,"day")}`;let h="";
@@ -618,7 +631,7 @@ if(BIP)return `<h3>Installe VYREKO</h3><p class="s mut">Elle s’ouvrira comme u
 if(IS_IOS)return `<h3>Installe VYREKO sur ton iPhone</h3><p class="s mut">Deux gestes, une seule fois :</p><ol class="is-steps"><li><span class="is-ic">${IC_SHARE}</span><span>Touche <b>Partager</b> dans la barre de Safari. Sur les iPhone récents, il est dans le menu <b>⋯</b>.</span></li><li><span class="is-ic">${IC_PLUS}</span><span>Choisis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>.</span></li></ol><p class="note">Ouvre ensuite VYREKO depuis sa nouvelle icône et connecte-toi : tes données te suivent.</p><button class="btn ghost" data-act="is-close" style="width:100%;margin-top:8px">J’ai compris</button>`;
 return `<h3>Installe VYREKO</h3><p class="s mut">Dans Chrome ou Edge, clique sur l’icône d’installation à droite de la barre d’adresse. Sur téléphone, passe par le menu du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p><button class="btn ghost" data-act="is-close" style="width:100%;margin-top:8px">J’ai compris</button>`}
 function openSheet(force){if(IN_CLAUDE||IS_STANDALONE())return;if(!force){if(!IS_IOS&&!BIP&&!IN_APP)return;const it=$("#intro");if(it&&!it.hidden)return;try{if(Date.now()-(+localStorage.getItem("vy-is")||0)<3*864e5)return}catch(e){}}const el=$("#isheet");if(!el)return;el.dataset.mode="install";el.setAttribute("aria-label","Installer VYREKO");el.querySelector(".is-panel").innerHTML=nb(sheetHTML());el.hidden=false}
-function closeSheet(){const el=$("#isheet");if(!el||el.hidden)return;el.hidden=true;if(el.dataset.mode==="music")return;try{localStorage.setItem("vy-is",String(Date.now()))}catch(e){}}
+function closeSheet(){const el=$("#isheet");if(!el||el.hidden)return;el.hidden=true;if(el.dataset.mode&&el.dataset.mode!=="install")return;try{localStorage.setItem("vy-is",String(Date.now()))}catch(e){}}
 function inviteCard(){if(IN_CLAUDE)return "";return `<section class="card"><h3>Inviter quelqu’un</h3><p class="s mut">Envoie le lien par message : la personne le touche, VYREKO s’ouvre et lui propose de l’installer.</p><button class="btn pri" data-act="share" style="width:100%">Partager le lien</button><p class="note" style="margin:16px 0 0;text-align:center">La personne est à côté de toi ? Fais-lui scanner ce code avec l’appareil photo de son téléphone.</p><img class="qr" src="brand/qr-vyreko.png" alt="QR code qui ouvre VYREKO"><p class="note" style="text-align:center;margin-top:0">${APP_URL.replace("https://","")}</p></section>`}
 // ===== Import d'un programme existant (texte, photo, saisie) =====
 const WD=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"],WDS=["lun","mar","mer","jeu","ven","sam","dim"];
@@ -826,6 +839,19 @@ function musicCard(){const u=S.profile.music||"";return `<section class="card" i
 <label for="f-music">Lien de la playlist</label><input id="f-music" type="url" inputmode="url" autocomplete="off" value="${esc(u)}" placeholder="https://open.spotify.com/playlist/…"><p class="err" id="e-music"></p>
 ${u?`<p class="note" style="margin-top:0">Playlist ${esc(musicSvc(u))} enregistrée.</p>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="music-save">Enregistrer</button>${u?`<button class="btn" data-act="music">Tester</button><button class="link" data-act="music-del" style="color:var(--text-2)">Retirer</button>`:""}</div>
 <p class="note">Pour trouver le lien : dans ton appli de musique, ouvre ta playlist, touche Partager, puis « Copier le lien ».</p></section>`}
+// ===== Pavé numérique maison : pas de clavier iOS pendant la séance, donc pas de « Secouer pour annuler » =====
+const PAD={o:null,v:""},IC_DEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></svg>';
+const padFmt=v=>String(Math.round(v*100)/100).replace(".",",");
+function padHTML(){const o=PAD.o;return `<div class="pad"><p class="pad-t">${o.title}</p>${o.sub?`<p class="s mut" style="margin:4px 0 0">${o.sub}</p>`:""}<div class="pad-v" aria-live="polite"><span id="padv">${PAD.v||"0"}</span> <small>kg</small></div>
+<div class="pad-st">${o.steps.map(d=>`<button class="btn" data-act="pad-step" data-d="${d}">${d>0?"+":"−"}${padFmt(Math.abs(d))}</button>`).join("")}</div>
+<div class="pad-k">${["1","2","3","4","5","6","7","8","9",",","0","del"].map(k=>`<button class="pk" data-act="pad-k" data-k="${k}" aria-label="${k==="del"?"Effacer":k===","?"Virgule":k}">${k==="del"?IC_DEL:k}</button>`).join("")}</div>
+<p class="err" id="e-pad" style="text-align:center"></p><div class="pad-a"><button class="btn ghost" data-act="pad-clear">Vider</button><button class="btn pri" data-act="pad-ok">Valider</button></div></div>`}
+function openPad(o){PAD.o=o;PAD.v=o.val!==undefined&&o.val!==null&&o.val!==""?padFmt(num(o.val)):"";const el=$("#isheet");if(!el)return;el.dataset.mode="pad";el.setAttribute("aria-label",o.label||"Saisie du poids");el.querySelector(".is-panel").innerHTML=nb(padHTML());el.hidden=false}
+function padShow(){const v=$("#padv");if(v)v.textContent=PAD.v||"0";const e=$("#e-pad");if(e)e.textContent=""}
+function padKey(k){let v=PAD.v;if(k==="del")v=v.slice(0,-1);else if(k===","){if(!v.includes(","))v=(v||"0")+","}else{if(v.includes(",")&&v.split(",")[1].length>=2)return;if(v==="0")v="";if(v.replace(",","").length>=5)return;v+=k}PAD.v=v;padShow()}
+function padStep(d){const b=PAD.v?num(PAD.v):num(PAD.o.base)||0;PAD.v=padFmt(Math.max(0,b+d));padShow()}
+function padOk(){const v=PAD.v?Math.round(num(PAD.v)*100)/100:"",err=PAD.o.ok(v);if(err){const e=$("#e-pad");if(e)e.textContent=err;return}closeSheet()}
+document.addEventListener("keydown",ev=>{const el=$("#isheet");if(!el||el.hidden||el.dataset.mode!=="pad")return;const k=ev.key;if(/^[0-9]$/.test(k))padKey(k);else if(k===","||k===".")padKey(",");else if(k==="Backspace")padKey("del");else if(k==="Enter")padOk();else if(k==="Escape")closeSheet();else return;ev.preventDefault()});
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -912,6 +938,12 @@ else if(a==="iadds"){const I=view.imp,used=new Set(I.draft.map(s=>s.d)),d=[0,1,2
 else if(a==="idels"){const I=view.imp,si=+b.closest("[data-si]").dataset.si,n=I.draft[si].n;I.draft.splice(si,1);if(!I.draft.length)I.draft=null;render();flash(n?`Séance « ${n} » retirée`:"Séance retirée")}
 else if(a==="isave"){saveImport()}
 else if(a==="music"){openMusic()}
+else if(a==="kg"){const id=b.dataset.id,e=EX[id],lg=logOf(id),pv=prev(id),k=(S.logs[dateKey(view.day)]||{})[id];openPad({title:`Charge : ${e?(isHome(id)&&hv(id)?hv(id).n:e.n):""}`,label:"Charge en kg",sub:pv&&pv.kg?`Dernière fois : ${esc(kgs(num(pv.kg)))} kg${pv.feel==="facile"?", c’était facile":pv.feel==="dur"?", c’était dur":""}`:"Première fois : note la charge que tu prends",val:k&&k.kg,base:pv&&pv.kg,steps:[-2.5,-1,1,2.5],ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id);l.kg=v===""?"":String(v);histSet(id,{kg:l.kg||undefined,feel:l.feel});save();render()}})}
+else if(a==="wpad"){const W=S.weights,last=W[W.length-1];openPad({title:"Ton poids ce matin",label:"Ton poids en kg",sub:last?`Dernière pesée : ${esc(kgs(last.kg))} kg`:"",val:"",base:last?last.kg:S.profile.poids,steps:[-.5,-.1,.1,.5],ok:v=>{if(!(v>=35&&v<=200))return "Indique un poids entre 35 et 200 kg.";flash(addWeight(Math.round(v*10)/10));render()}})}
+else if(a==="pad-k"){padKey(b.dataset.k)}
+else if(a==="pad-step"){padStep(+b.dataset.d)}
+else if(a==="pad-clear"){PAD.v="";padShow()}
+else if(a==="pad-ok"){padOk()}
 else if(a==="music-paste"){navigator.clipboard.readText().then(t=>{const i=$("#m-url");if(i){i.value=(t||"").trim();$("#e-murl").textContent=""}},()=>{const i=$("#m-url");if(i)i.focus()})}
 else if(a==="music-go"){const v=($("#m-url").value||"").trim(),u=normMusic(v);if(!u){$("#e-murl").textContent=v?"Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://":"Colle d’abord le lien de ta playlist.";return}S.profile.music=u;S.profile._t=Date.now();save();closeSheet();if($("#musicCard"))render();openMusic()}
 else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v);if(v&&!u){$("#e-music").textContent="Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://";return}S.profile.music=u||"";S.profile._t=Date.now();save();render();flash(u?`Playlist ${musicSvc(u)} enregistrée : le bouton Ma musique l’ouvrira`:"Lien retiré")}
