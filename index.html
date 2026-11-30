@@ -308,7 +308,7 @@ const REP={squat:["presse","hipthrust","rdl","legcurl"],presse:["hipthrust","leg
 const EXTRA={full:["crunch","mollets","curl","elevlat"],haut:["releves","elevlat","curl","facepull"],bas:["releves","legext","mollets","gainage"]};
 const NB={30:4,45:5,60:6,75:7};
 const MET={assis:1.25,debout:1.4,physique:1.55};
-const DEF={prenom:"",sexe:"h",age:"",taille:"",poids:"",objectif:"muscle",jours:[0,2,4],duree:60,lieu:"salle",exp:"6m",pompes:"6",sante:[],douleurs:[],materiel:[],metier:"assis",prio:"",eviter:"",regime:"o",allergies:"",complet:false};
+const DEF={prenom:"",sexe:"",age:"",taille:"",poids:"",objectif:"muscle",jours:[0,2,4],duree:60,lieu:"salle",exp:"6m",pompes:"6",sante:[],douleurs:[],materiel:[],metier:"assis",prio:"",eviter:"",regime:"o",allergies:"",complet:false};
 const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>';
 
 const KEY="bascule-v1";
@@ -474,7 +474,7 @@ ro=new ResizeObserver(draw);ro.observe(el);draw()}
 function opt(list,v){return list.map(([k,l])=>`<option value="${k}"${String(k)===String(v)?" selected":""}>${l}</option>`).join("")}
 function chips(k,opts){return `<div class="chips wrap">${opts.map(([v,l])=>`<button type="button" class="chip" data-act="tog" data-k="${k}" data-v="${v}" aria-pressed="${tmp[k].includes(v)}">${l}</button>`).join("")}</div>`}
 function basics(p){return `<label for="f-prenom">Prénom</label><input id="f-prenom" value="${esc(p.prenom)}" autocomplete="given-name" placeholder="Alex">
-<div class="grid2"><div><label for="f-sexe">Sexe</label><select id="f-sexe">${opt([["h","Homme"],["f","Femme"]],p.sexe)}</select></div><div><label for="f-age">Âge</label><input id="f-age" inputmode="numeric" value="${esc(p.age)}" placeholder="32"></div>
+<div class="grid2"><div><label for="f-sexe">Sexe</label><select id="f-sexe">${p.sexe?"":`<option value="" selected disabled>À choisir</option>`}${opt([["h","Homme"],["f","Femme"]],p.sexe)}</select></div><div><label for="f-age">Âge</label><input id="f-age" inputmode="numeric" value="${esc(p.age)}" placeholder="32"></div>
 <div><label for="f-taille">Taille (cm)</label><input id="f-taille" inputmode="numeric" value="${esc(p.taille)}" placeholder="178"></div><div><label for="f-poids">Poids (kg)</label><input id="f-poids" inputmode="decimal" value="${esc(p.poids)}" placeholder="75"></div></div>
 <label for="f-obj">Objectif</label><select id="f-obj">${opt([["muscle","Prendre du muscle"],["perte","Perdre du gras"],["forme","Remise en forme"]],p.objectif)}</select>
 <div class="vy-only"><label>Jours d’entraînement (2 à 5)</label><div class="days" style="margin:0">${JOURS.map((j,i)=>`<button type="button" class="day" data-act="tog" data-k="jours" data-v="${i}" aria-pressed="${tmp.jours.includes(i)}" aria-label="${j}">${j.slice(0,2)}</button>`).join("")}</div><div class="err" id="e-jours"></div></div>
@@ -913,7 +913,7 @@ document.addEventListener("paste",ev=>{if(location.hash!=="#importer"||!view.imp
 document.addEventListener("submit",ev=>{if(ev.target.id==="af"){ev.preventDefault();submitAuth(ev.target);return}if(ev.target.id!=="pf")return;ev.preventDefault();const mode=ev.target.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():undefined};
 const p=Object.assign({},DEF,S.profile||{}),perso=ev.target.classList.contains("pm-perso");
 if(mode!=="step2"){Object.assign(p,{prenom:g("f-prenom"),sexe:g("f-sexe"),age:num(g("f-age")),taille:num(g("f-taille")),poids:num(g("f-poids")),objectif:g("f-obj"),jours:[...tmp.jours].sort((a,b)=>a-b),duree:+g("f-duree"),lieu:g("f-lieu"),exp:g("f-exp"),pompes:g("f-pompes")});
-const e=[];if(!(p.age>=16&&p.age<=90))e.push("Indique un âge entre 16 et 90 ans.");if(!(p.taille>=130&&p.taille<=220))e.push("Indique une taille entre 130 et 220 cm.");if(!(p.poids>=35&&p.poids<=200))e.push("Indique un poids entre 35 et 200 kg.");
+const e=[];if(!p.sexe)e.push("Indique ton sexe : il change le calcul de tes calories.");if(!(p.age>=16&&p.age<=90))e.push("Indique un âge entre 16 et 90 ans.");if(!(p.taille>=130&&p.taille<=220))e.push("Indique une taille entre 130 et 220 cm.");if(!(p.poids>=35&&p.poids<=200))e.push("Indique un poids entre 35 et 200 kg.");
 if(perso&&(p.jours.length<2||p.jours.length>5))p.jours=(S.profile&&S.profile.jours&&S.profile.jours.length>=2)?S.profile.jours:[0,2,4];const ej=!perso&&(p.jours.length<2||p.jours.length>5);$("#e-jours").textContent=ej?"Choisis entre 2 et 5 jours.":"";$("#e-form").textContent=e.join(" ");if(e.length||ej)return}
 if(mode!=="step1"){Object.assign(p,{sante:[...tmp.sante],douleurs:[...tmp.douleurs],materiel:[...tmp.materiel],metier:g("f-metier"),prio:g("f-prio"),eviter:g("f-eviter"),regime:g("f-reg"),allergies:g("f-all"),complet:true})}
 p._t=Date.now();const first=!S.profile;S.profile=p;if(first)S.start=TODAY;view.mode=p.lieu;view.swap={};save();
