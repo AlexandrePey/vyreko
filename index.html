@@ -181,6 +181,12 @@ nav.tabs .side-install{display:none}
 .rc-foot{margin-top:12px;font-size:14px;color:var(--text-2)}.rc-foot p{margin:4px 0}
 @media (min-width:900px){.rc-list{grid-template-columns:repeat(2,minmax(0,1fr))}#recap{padding:26px 36px}}
 @media print{body>*:not(#recap){display:none!important}#recap{position:static;padding:0;background:#fff;color:#000}.rc-actions{display:none}.rc-ex,.rc-meta span{background:#fff;border-color:#bbb}.rc-wrap *{color:#000!important}.rc-n{background:#000;color:#fff!important}.rc-kg{background:#fff;border-color:#000}.rc-boxes i{border-color:#000}.logo{filter:invert(1)}}
+.auth-card{max-width:460px;margin:0 auto 14px}.auth-local{max-width:460px;margin:0 auto;text-align:center}.auth-local .btn{width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;color:var(--text-2);font-size:13px;line-height:1.5}.check input{width:20px;min-height:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.adm-list{display:grid;grid-template-columns:1fr;gap:12px}.adm-user{margin:0}.adm-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.adm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.adm-stats b{display:block;font:700 19px var(--font-display);white-space:nowrap}.adm-stats span{font-size:12px;color:var(--text-2)}
+.adm-w{display:flex;align-items:center;gap:10px}.adm-lifts{list-style:none;padding:0;margin:8px 0 0}.adm-lifts li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid var(--border)}.adm-lifts b{white-space:nowrap;font-family:var(--font-display)}
+@media (min-width:1024px){.adm-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.twin{grid-template-columns:1fr}}
 @media (max-width:380px){.rate span{display:none}}
 </style>
@@ -192,6 +198,7 @@ nav.tabs .side-install{display:none}
 <div id="recap" hidden role="dialog" aria-modal="true" aria-label="Récap de la séance"></div>
 <nav class="tabs" hidden aria-label="Navigation"><div class="side-logo"><img src="brand/vyreko-horizontal-fond-sombre.png" alt="VYREKO"></div><a href="#aujourdhui"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>Aujourd’hui</a><a href="#entrainement"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg></span>Entraînement</a><a href="#nutrition"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>Nutrition</a><a href="#progression"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Progression</a><a href="#profil"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>Profil</a><button class="btn pri side-install" data-act="install">Installer l’appli</button><div class="side-user" id="sideUser"></div></nav>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="lib/supabase.js"></script>
 <script>
 {
 const EX={
@@ -264,7 +271,7 @@ try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw)
 if(S.profile&&!S.profile.duree){const nv=S.profile.niveau;S.profile=Object.assign({},DEF,S.profile,{duree:60,exp:{debutant:"6m",inter:"2a",confirme:"2a+"}[nv]||"6m",pompes:{debutant:"6",inter:"16",confirme:"30"}[nv]||"6",complet:false})}
 if(S.last){S.hist=S.hist||{};Object.entries(S.last).forEach(([id,kg])=>{if(!S.hist[id])S.hist[id]=[{d:"2000-01-01",kg:String(kg)}]});delete S.last}
 S.settings=Object.assign({intro:true,son:true},S.settings||{});S.hist=S.hist||{};S.ratings=S.ratings||{};S.weights=S.weights||[];S.logs=S.logs||{};if(S.profile&&!S.start)S.start=TODAY;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedulePush==="function")schedulePush()};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g,"\u00a0");
@@ -430,7 +437,7 @@ function details(p){return `<fieldset><legend>Santé</legend><p class="s mut">Co
 <label for="f-eviter">Un exercice que tu ne veux pas faire</label><select id="f-eviter">${opt([["","Aucun"],...Object.entries(EX).map(([k,e])=>[k,e.n])],p.eviter)}</select></fieldset>
 <fieldset><legend>Alimentation</legend><label for="f-reg">Régime</label><select id="f-reg">${opt([["o","Je mange de tout"],["v","Végétarien"],["g","Végan"]],p.regime)}</select>
 <label for="f-all">Allergies ou intolérances</label><input id="f-all" value="${esc(p.allergies)}" placeholder="lactose, arachide"></fieldset>`}
-function formHTML(mode){const p=Object.assign({},DEF,S.profile||{});tmp={jours:[...p.jours],sante:[...p.sante],douleurs:[...p.douleurs],materiel:[...p.materiel]};
+function formHTML(mode){const p=Object.assign({},DEF,S.profile||{});if(!S.profile&&tmpPrenom)p.prenom=tmpPrenom;tmp={jours:[...p.jours],sante:[...p.sante],douleurs:[...p.douleurs],materiel:[...p.materiel]};
 let head;
 if(mode==="step1")head=hero(`<div class="top">${LOGOIMG}<button class="btn pri inst-av" data-act="install">Installer l’appli</button></div><span class="step">Étape 1 sur 2 : les bases</span><h1>Ton programme, en salle ou chez toi, avec l’assiette qui va avec.</h1>
 <div class="pills"><div class="pill"><i></i>Chaque exercice a son jumeau sans matériel</div><div class="pill"><i></i>Photos, réglages machine et vidéos</div><div class="pill"><i></i>Une séance qui s’adapte à ton ressenti</div><div class="pill"><i></i>Nutrition recalculée selon la séance du jour</div></div>`);
@@ -439,8 +446,8 @@ else head=hero(`<div class="metas"><span>Niveau estimé : ${NIV[niveau(p)]}</spa
 const body=mode==="step1"?basics(p):mode==="step2"?details(p):basics(p)+details(p);
 const btn=mode==="step1"?"Continuer":mode==="step2"?"Créer mon programme":"Enregistrer";
 return head+`<form id="pf" data-mode="${mode}" novalidate>${body}<p class="err" id="e-form"></p><button class="btn pri" style="width:100%;margin-top:6px" type="submit">${btn}</button>${mode==="step2"?`<button type="button" class="btn ghost" data-act="skip" style="width:100%;margin-top:8px">Passer pour l’instant</button>`:""}</form>`}
-function rProf(){const f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+'<div class="cols"><div class="col-main">'+f.slice(fi)+'</div><aside class="col-side">'+`<section class="card" style="margin-top:var(--sp-6)"><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>${installCard()}
-<section class="card"><h3>Tes données</h3><p class="s mut">Elles restent dans ce navigateur, sur cet appareil. Fais une sauvegarde avant de changer de téléphone.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copier une sauvegarde</button><button class="btn" data-act="restore">Restaurer</button><button class="btn" data-act="reset" style="color:var(--danger)">Tout effacer</button></div><div id="dz"></div></section></aside></div>`}
+function rProf(){const f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+'<div class="cols"><div class="col-main">'+f.slice(fi)+'</div><aside class="col-side">'+accountCard()+`<section class="card" style="margin-top:var(--sp-6)"><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>${installCard()}
+<section class="card"><h3>Tes données</h3><p class="s mut">Elles restent dans ce navigateur, sur cet appareil. Fais une sauvegarde avant de changer de téléphone.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copier une sauvegarde</button><button class="btn" data-act="restore">Restaurer</button>${ACC.user?"":`<button class="btn" data-act="reset" style="color:var(--danger)">Tout effacer</button>`}</div><div id="dz"></div></section></aside></div>`}
 function flash(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(flash.h);flash.h=setTimeout(()=>el.classList.remove("on"),3200)}
 function installCard(){return `<section class="card"><h3>Appli Windows</h3><div class="inst-av"><p class="s mut">Installe VYREKO sur cet ordinateur : sa propre fenêtre, son icône, sans passer par Claude.</p><button class="btn pri" data-act="install">Installer l’appli</button></div><p class="s mut inst-done">VYREKO est installée sur cet ordinateur.</p><p class="s mut inst-un">Pour l’installer : sur PC, icône d’installation à droite de la barre d’adresse de Chrome ou Edge. Sur iPhone, dans Safari : Partager, puis « Sur l’écran d’accueil ».</p></section>`}
 function iconData(){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(im,0,0,256,256);res(c.toDataURL("image/png"))}catch(e){rej(e)}};im.onerror=rej;im.src="brand/vyreko-icone-512.png"})}
@@ -466,18 +473,97 @@ return `<div class="rc-wrap"><header class="rc-head"><div><img class="logo" src=
 <footer class="rc-foot"><p><b>Assiette du jour :</b> ${fmt(n.k)} kcal, ${n.pr} g de protéines, ${n.gl} g de glucides, ${n.li} g de lipides. Collation 1 h 30 avant la séance.</p><p><b>Après :</b> note ton ressenti dans l’appli, la charge visée s’ajuste à la séance suivante.</p></footer></div>`}
 function openRecap(){const el=$("#recap"),h=rRecap();if(!h)return;el.innerHTML=nb(h);el.hidden=false;document.body.classList.add("recap-on");el.scrollTop=0}
 function closeRecap(){const el=$("#recap");if(!el||el.hidden)return;el.hidden=true;el.innerHTML="";document.body.classList.remove("recap-on")}
+const SB_URL="https://qvxlvogetnffblofdkbx.supabase.co",SB_KEY="sb_publishable_yXWK-tBM2ah7Dq735eIYhw_yKDacg6S";
+const ACC={on:!!(window.supabase&&window.supabase.createClient)&&!/claude|anthropic/.test(location.hostname),ready:false,user:null,admin:false,local:false,recovery:false,tab:"login",lastSync:null,pending:false,consent:null,pullAt:0,sb:null};
+try{ACC.local=localStorage.getItem("vyreko-local")==="1"}catch(e){}
+let pushT=null;
+function schedulePush(){if(!ACC.user)return;ACC.pending=true;clearTimeout(pushT);pushT=setTimeout(pushState,1500)}
+function syncLabel(){if(!ACC.user)return "";if(!navigator.onLine)return "Hors connexion : synchronisation au retour du réseau";if(ACC.pending)return "Synchronisation en cours…";return ACC.lastSync?`Synchronisé à ${new Date(ACC.lastSync).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`:"Synchronisé"}
+function refreshSync(){const el=$("#syncState");if(el)el.textContent=syncLabel()}
+function payload(){const d=JSON.parse(JSON.stringify(S));if(d.profile)d.profile.sante=[];delete d.last;return d}
+async function pushState(){if(!ACC.user||!ACC.sb||!navigator.onLine){refreshSync();return}
+const row={user_id:ACC.user.id,email:ACC.user.email,prenom:(S.profile&&S.profile.prenom)||null,data:payload(),updated_at:new Date().toISOString()};if(ACC.consent||S.consent_at)row.consent_at=ACC.consent||S.consent_at;
+try{const{error}=await ACC.sb.from("etats").upsert(row,{onConflict:"user_id"});if(!error){ACC.pending=false;ACC.lastSync=Date.now()}}catch(e){}refreshSync()}
+function mergeState(L,R){if(!R||!Object.keys(R).length)return L;const o=Object.assign({},R,L);const lp=L.profile,rp=R.profile;
+if(lp&&rp)o.profile=(rp._t||0)>(lp._t||0)?Object.assign({},rp,{sante:lp.sante||[]}):lp;else o.profile=lp||(rp?Object.assign({},rp,{sante:[]}):null);
+o.logs={};const dl=new Set([...Object.keys(R.logs||{}),...Object.keys(L.logs||{})]);
+dl.forEach(d=>{const a=(R.logs||{})[d]||{},b=(L.logs||{})[d]||{},m={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(id=>{const x=a[id],y=b[id];m[id]=!x?y:!y?x:((y.done||0)>=(x.done||0)?Object.assign({},x,y):Object.assign({},y,x))});o.logs[d]=m});
+o.hist={};new Set([...Object.keys(R.hist||{}),...Object.keys(L.hist||{})]).forEach(id=>{const by={};((R.hist||{})[id]||[]).forEach(e=>by[e.d]=e);((L.hist||{})[id]||[]).forEach(e=>by[e.d]=Object.assign({},by[e.d]||{},e));o.hist[id]=Object.values(by).sort((a,b)=>a.d<b.d?-1:1).slice(-6)});
+o.ratings=Object.assign({},R.ratings||{},L.ratings||{});
+const wb={};(R.weights||[]).forEach(w=>wb[w.d]=w);(L.weights||[]).forEach(w=>wb[w.d]=w);o.weights=Object.values(wb).sort((a,b)=>a.d<b.d?-1:1);
+const st=[R.start,L.start].filter(Boolean).sort();o.start=st[0]||null;
+if((R.lastAdj||"")>(L.lastAdj||"")){o.kcalAdj=R.kcalAdj||0;o.lastAdj=R.lastAdj}else{o.kcalAdj=L.kcalAdj||0;o.lastAdj=L.lastAdj||null}
+o.settings=Object.assign({intro:true,son:true},R.settings||{},L.settings||{});return o}
+async function pullState(force){if(!ACC.user||!ACC.sb||!navigator.onLine)return;if(!force&&Date.now()-ACC.pullAt<20000)return;ACC.pullAt=Date.now();
+try{const ad=await ACC.sb.from("admins").select("user_id").eq("user_id",ACC.user.id).maybeSingle();const was=ACC.admin;ACC.admin=!!(ad&&ad.data);if(was!==ACC.admin&&location.hash==="#profil")render()}catch(e){}
+try{const{data,error}=await ACC.sb.from("etats").select("data,consent_at").eq("user_id",ACC.user.id).maybeSingle();if(error)return;
+if(data&&data.consent_at)ACC.consent=data.consent_at;const before=JSON.stringify(S),merged=mergeState(JSON.parse(before),data?data.data||{}:{});
+if(JSON.stringify(merged)!==before){S=merged;S.settings=Object.assign({intro:true,son:true},S.settings||{});S.hist=S.hist||{};S.ratings=S.ratings||{};S.weights=S.weights||[];S.logs=S.logs||{};if(S.profile&&!S.start)S.start=TODAY;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+const a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}
+if(!data||JSON.stringify(payload())!==JSON.stringify(data.data||{}))schedulePush();else{ACC.lastSync=Date.now();refreshSync()}}catch(e){}}
+async function afterLogin(user){ACC.user=user;ACC.local=false;try{localStorage.removeItem("vyreko-local")}catch(e){}
+try{const{data}=await ACC.sb.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();ACC.admin=!!data}catch(e){ACC.admin=false}
+await pullState(true)}
+async function initAccount(){ACC.on=!!(window.supabase&&window.supabase.createClient);if(!ACC.on){ACC.ready=true;return}
+try{ACC.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vyreko-auth"}});
+ACC.sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){ACC.recovery=true;ACC.user=session?session.user:null;render()}else if(session&&session.user)ACC.user=session.user});
+const{data}=await ACC.sb.auth.getSession();if(data&&data.session&&data.session.user){ACC.user=data.session.user;ACC.ready=true;afterLogin(data.session.user).then(()=>{if(/^#(profil|admin)$/.test(location.hash))render()});return}}catch(e){}
+ACC.ready=true}
+function authMsg(e){const m=String(e&&e.message||e||"");if(/Invalid login/i.test(m))return "E-mail ou mot de passe incorrect.";if(/already registered|already exists/i.test(m))return "Un compte existe déjà avec cet e-mail : connecte-toi.";if(/least 6|Password should/i.test(m))return "Le mot de passe doit faire au moins 6 caractères.";if(/Email not confirmed/i.test(m))return "Confirme d’abord ton e-mail avec le lien reçu, puis connecte-toi.";if(/invalid.*email|valid email/i.test(m))return "Cette adresse e-mail n’est pas valide.";if(/rate limit|too many/i.test(m))return "Trop de tentatives : réessaie dans quelques minutes.";if(/fetch|network|Failed/i.test(m))return "Pas de connexion à Internet. Réessaie, ou continue sans compte.";return "Ça n’a pas marché : "+m}
+function rAuth(){const t=ACC.tab,up=t==="signup";
+if(ACC.recovery)return hero(`<div class="top">${LOGOIMG}</div><h1>Nouveau mot de passe</h1><p class="sub">Choisis un nouveau mot de passe pour ton compte.</p>`)+`<form id="af" data-mode="recovery" class="card auth-card" novalidate><label for="a-pass">Nouveau mot de passe</label><input id="a-pass" type="password" autocomplete="new-password" placeholder="6 caractères minimum"><p class="err" id="a-err"></p><button class="btn pri" type="submit" style="width:100%">Enregistrer</button></form>`;
+return hero(`<div class="top">${LOGOIMG}</div><h1>Ton compte VYREKO</h1><p class="sub">Retrouve ton programme, tes séances et ta progression sur ton téléphone comme sur ton PC.</p>`)+
+`<form id="af" data-mode="${t}" class="card auth-card" novalidate><div class="seg" role="group" aria-label="Compte" style="margin-top:0"><button type="button" data-act="atab" data-t="login" aria-pressed="${!up}">Se connecter</button><button type="button" data-act="atab" data-t="signup" aria-pressed="${up}">Créer un compte</button></div>
+${up?`<label for="a-prenom">Prénom</label><input id="a-prenom" autocomplete="given-name" placeholder="Alex">`:""}
+<label for="a-email">E-mail</label><input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.fr">
+<label for="a-pass">Mot de passe</label><input id="a-pass" type="password" autocomplete="${up?"new-password":"current-password"}" placeholder="${up?"6 caractères minimum":"Ton mot de passe"}">
+${up?`<label class="check"><input type="checkbox" id="a-ok"><span>J’accepte que mes données d’entraînement (profil, séances, charges, ressentis, pesées) soient enregistrées sur un serveur en Europe et consultées par l’administrateur de VYREKO pour suivre ma progression et améliorer l’appli. Mes réponses santé restent sur mon appareil. Je peux supprimer mon compte et mes données à tout moment dans Profil.</span></label>`:""}
+<p class="err" id="a-err"></p><button class="btn pri" type="submit" style="width:100%">${up?"Créer mon compte":"Se connecter"}</button>
+${up?"":`<button type="button" class="link" data-act="forgot" style="margin-top:6px">Mot de passe oublié ?</button>`}<p class="note" id="a-info"></p></form>
+<div class="auth-local"><button class="btn ghost" data-act="localmode">Continuer sans compte</button><p class="note">Tes données resteront sur cet appareil uniquement.</p></div>`}
+function accountCard(){if(!ACC.on)return "";
+if(!ACC.user)return `<section class="card"><h3>Compte</h3><p class="s mut">Sans compte, tes données restent sur cet appareil. Avec un compte, tu retrouves tout sur ton téléphone et ton PC.</p><button class="btn pri" data-act="goauth">Créer un compte ou se connecter</button></section>`;
+return `<section class="card"><h3>Compte</h3><p class="s" style="margin:4px 0 0">${esc(ACC.user.email)}</p><p class="note" id="syncState">${syncLabel()}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ACC.admin?`<a class="btn pri" href="#admin">Espace admin</a>`:""}<button class="btn" data-act="logout">Se déconnecter</button><button class="btn" data-act="delacc" style="color:var(--danger)">Supprimer mon compte</button></div><div id="accz"></div></section>`}
+function statsOf(d){const p=d.profile||{},logs=d.logs||{},dates=Object.keys(logs).filter(k=>Object.values(logs[k]).some(l=>l&&l.done>0)).sort(),W=(d.weights||[]).slice().sort((a,b)=>a.d<b.d?-1:1),
+lifts=Object.entries(d.hist||{}).map(([id,H])=>({id,pts:H.filter(x=>x.kg&&num(x.kg)>0).map(x=>num(x.kg))})).filter(l=>l.pts.length&&EX[l.id]).sort((a,b)=>(b.pts[b.pts.length-1]-b.pts[0])-(a.pts[a.pts.length-1]-a.pts[0])).slice(0,3),
+sets=Object.values(logs).reduce((a,day)=>a+Object.values(day).reduce((b,l)=>b+(l&&l.done||0),0),0),R=Object.keys(d.ratings||{}).sort().slice(-3).map(k=>d.ratings[k]);
+return{p,dates,W,lifts,sets,last:dates[dates.length-1]||null,rAvg:R.length?R.reduce((a,b)=>a+b,0)/R.length:null}}
+function rAdmin(){return hero(`<div class="metas"><span>Administrateur</span></div><h1>Espace admin</h1><p class="sub">La progression de chaque utilisateur qui a accepté le partage de ses données.</p>`)+`<div id="adm"><p class="empty">Chargement…</p></div>`}
+async function loadAdmin(){const el=$("#adm");if(!el)return;if(!ACC.admin&&ACC.user){try{const{data}=await ACC.sb.from("admins").select("user_id").eq("user_id",ACC.user.id).maybeSingle();ACC.admin=!!data}catch(e){}}if(!ACC.admin){el.innerHTML=`<p class="empty">Cet espace est réservé à l’administrateur.</p>`;return}
+try{const{data,error}=await ACC.sb.from("etats").select("user_id,prenom,email,data,consent_at,updated_at").order("updated_at",{ascending:false});if(error)throw error;
+const rows=(data||[]).map(r=>Object.assign({r},statsOf(r.data||{})));
+el.innerHTML=nb(`<div class="tiles"><div class="metric"><span>Utilisateurs</span><b>${rows.length}</b></div><div class="metric"><span>Actifs cette semaine</span><b>${rows.filter(x=>x.last&&(new Date(TODAY)-new Date(x.last))/864e5<7).length}</b></div><div class="metric"><span>Séances au total</span><b>${rows.reduce((a,x)=>a+x.dates.length,0)}</b></div><div class="metric"><span>Séries au total</span><b>${rows.reduce((a,x)=>a+x.sets,0)}</b></div></div>
+<div class="adm-list">${rows.map(x=>{const p=x.p,w0=x.W[0],wl=x.W[x.W.length-1],dw=x.W.length>1?wl.kg-w0.kg:null;
+return `<article class="card adm-user"><div class="adm-head"><div><h3>${esc(x.r.prenom||p.prenom||"Sans prénom")}</h3><p class="note" style="margin:2px 0 0">${esc(x.r.email||"")}</p></div><span class="tag">${p.objectif?OBJ[p.objectif]:"Profil incomplet"}</span></div>
+<div class="adm-stats"><div><b>${x.dates.length}</b><span>séances</span></div><div><b>${x.sets}</b><span>séries</span></div><div><b>${x.last?fmtDate(x.last):"–"}</b><span>dernière séance</span></div><div><b>${wl?kgs(wl.kg)+" kg":p.poids?kgs(p.poids)+" kg":"–"}</b><span>${dw!==null?(dw>0?"+":dw<0?"−":"")+kgs(Math.abs(dw))+" kg":"poids"}</span></div></div>
+${x.W.length>1?`<div class="adm-w"><span class="note">Poids</span>${spark(x.W.map(w=>w.kg))}</div>`:""}
+${x.lifts.length?`<ul class="adm-lifts">${x.lifts.map(l=>`<li><span>${EX[l.id].n}</span><b>${kgs(l.pts[0])} → ${kgs(l.pts[l.pts.length-1])} kg</b></li>`).join("")}</ul>`:`<p class="note">Aucune charge notée pour l’instant.</p>`}
+<p class="note" style="margin:6px 0 0">${p.jours?p.jours.length+" séances par semaine, niveau "+NIV[niveau(Object.assign({},DEF,p))]:""}${x.rAvg!==null?`, ressenti moyen ${String(Math.round(x.rAvg*10)/10).replace(".",",")} sur 5`:""}. Mis à jour le ${fmtDate((x.r.updated_at||"").slice(0,10))}.</p></article>`}).join("")||`<p class="empty">Aucun utilisateur pour l’instant.</p>`}</div>`)}catch(e){el.innerHTML=`<p class="empty">Impossible de charger les données : ${esc(authMsg(e))}</p>`}}
+async function submitAuth(form){const mode=form.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():""},err=$("#a-err"),info=$("#a-info"),btn=form.querySelector("button[type=submit]");err.textContent="";if(info)info.textContent="";
+const email=g("a-email"),pass=$("#a-pass")?$("#a-pass").value:"";
+if(mode==="recovery"){if(pass.length<6){err.textContent="Le mot de passe doit faire au moins 6 caractères.";return}btn.disabled=true;const{error}=await ACC.sb.auth.updateUser({password:pass});btn.disabled=false;if(error){err.textContent=authMsg(error);return}ACC.recovery=false;history.replaceState(null,"",location.pathname);flash("Mot de passe modifié");const{data}=await ACC.sb.auth.getSession();if(data.session)await afterLogin(data.session.user);render();return}
+if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent="Indique une adresse e-mail valide.";return}if(pass.length<6){err.textContent="Le mot de passe doit faire au moins 6 caractères.";return}
+if(mode==="signup"&&!$("#a-ok").checked){err.textContent="Coche l’accord sur tes données pour créer ton compte.";return}
+btn.disabled=true;btn.textContent="Un instant…";
+try{if(mode==="signup"){const prenom=g("a-prenom"),consent=new Date().toISOString();const{data,error}=await ACC.sb.auth.signUp({email,password:pass,options:{data:{prenom}}});if(error)throw error;
+if(!data.session){btn.disabled=false;btn.textContent="Créer mon compte";info.textContent="Compte créé. Ouvre le lien reçu par e-mail pour le confirmer, puis connecte-toi.";ACC.tab="login";return}
+S.consent_at=consent;ACC.consent=consent;if(S.profile&&!S.profile.prenom&&prenom)S.profile.prenom=prenom;if(!S.profile&&prenom)tmpPrenom=prenom;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await afterLogin(data.session.user);schedulePush();flash("Compte créé")}
+else{const{data,error}=await ACC.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await afterLogin(data.user);flash("Connecté")}
+render()}catch(e){btn.disabled=false;btn.textContent=mode==="signup"?"Créer mon compte":"Se connecter";err.textContent=authMsg(e)}}
+let tmpPrenom="";
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";
+if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
 else if(h==="affiner"){out=formHTML("step2");nav.hidden=true}
 else{nav.hidden=false;if(!view.mode)view.mode=S.profile.lieu;
-const R={aujourdhui:[rToday,"aujourdhui"],entrainement:[()=>rTrain("semaine"),"entrainement"],programme:[()=>rTrain("semaine"),"entrainement"],exercices:[()=>rTrain("ex"),"entrainement"],nutrition:[rNut,"nutrition"],progression:[rProgress,"progression"],profil:[rProf,"profil"]},r=R[h]||R.aujourdhui;
+const R={aujourdhui:[rToday,"aujourdhui"],entrainement:[()=>rTrain("semaine"),"entrainement"],programme:[()=>rTrain("semaine"),"entrainement"],admin:[rAdmin,"profil"],exercices:[()=>rTrain("ex"),"entrainement"],nutrition:[rNut,"nutrition"],progression:[rProgress,"progression"],profil:[rProf,"profil"]},r=R[h]||R.aujourdhui;
 out=r[0]();cur=r[1]}
 m.innerHTML=nb(out);
 document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 document.body.classList.toggle("nonav",nav.hidden);const su=$("#sideUser");if(su&&S.profile)su.innerHTML=`<b>${esc(S.profile.prenom)||"Toi"}</b><span>Niveau ${NIV[niveau(S.profile)]}</span>`;
-if($("#exl"))drawEx();drawCharts()}
+if($("#exl"))drawEx();drawCharts();if($("#adm"))loadAdmin()}
 function logOf(id){const k=dateKey(view.day);S.logs[k]=S.logs[k]||{};return S.logs[k][id]=S.logs[k][id]||{}}
-function addWeight(kg){const d=TODAY;S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,kg});S.weights.sort((a,b)=>a.d<b.d?-1:1);S.profile.poids=kg;
+function addWeight(kg){const d=TODAY;S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,kg});S.weights.sort((a,b)=>a.d<b.d?-1:1);S.profile.poids=kg;S.profile._t=Date.now();
 const now=new Date(d+"T12:00:00"),age=w=>(now-new Date(w.d+"T12:00:00"))/864e5,old=S.weights.filter(w=>age(w)>=13&&age(w)<=24),
 can=!S.lastAdj||(now-new Date(S.lastAdj+"T12:00:00"))/864e5>=13;let msg="Pesée enregistrée.";
 if(old.length&&can){const o=old[old.length-1],rate=(kg-o.kg)/o.kg*100/(age(o)/7),obj=S.profile.objectif,rs=(rate>0?"+":"")+rate.toFixed(2).replace(".",",")+" % par semaine";let delta=0;
@@ -513,6 +599,13 @@ else if(a==="intro-skip"){endIntro()}
 else if(a==="intro-sound"){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}playIntro(true)}
 else if(a==="setg"){const k=b.dataset.k;S.settings[k]=!S.settings[k];save();b.setAttribute("aria-pressed",S.settings[k])}
 else if(a==="replay"){playIntro(true)}
+else if(a==="atab"){ACC.tab=b.dataset.t;render()}
+else if(a==="localmode"){ACC.local=true;try{localStorage.setItem("vyreko-local","1")}catch(e){}render()}
+else if(a==="goauth"){ACC.local=false;try{localStorage.removeItem("vyreko-local")}catch(e){}ACC.tab="signup";render();window.scrollTo(0,0)}
+else if(a==="forgot"){const em=($("#a-email")||{}).value||"",err=$("#a-err"),info=$("#a-info");if(!/^\S+@\S+\.\S+$/.test(em.trim())){err.textContent="Indique d’abord ton adresse e-mail.";return}ACC.sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)err.textContent=authMsg(error);else{err.textContent="";info.textContent="Si un compte existe avec cette adresse, un e-mail pour changer le mot de passe vient d’être envoyé."}})}
+else if(a==="logout"){(async()=>{if(ACC.pending)await pushState();try{await ACC.sb.auth.signOut()}catch(e){}ACC.user=null;ACC.admin=false;S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null,settings:S.settings||{intro:true,son:true}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ACC.tab="login";history.replaceState(null,"",location.pathname);render();window.scrollTo(0,0)})()}
+else if(a==="delacc"){$("#accz").innerHTML=`<p class="s" style="margin-top:12px">Ton compte et toutes tes données enregistrées en ligne seront supprimés définitivement.</p><button class="btn" data-act="delacc2" style="color:var(--danger)">Oui, supprimer mon compte</button>`}
+else if(a==="delacc2"){(async()=>{const{error}=await ACC.sb.rpc("supprimer_mon_compte");if(error){$("#accz").innerHTML=`<p class="err">${esc(authMsg(error))}</p>`;return}try{await ACC.sb.auth.signOut()}catch(e){}ACC.user=null;ACC.admin=false;S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null,settings:{intro:true,son:true}};try{localStorage.removeItem(KEY)}catch(e){}history.replaceState(null,"",location.pathname);render();flash("Compte supprimé")})()}
 else if(a==="recap"){openRecap()}
 else if(a==="recap-close"){closeRecap()}
 else if(a==="print"){try{window.print()}catch(e){flash("Impression indisponible ici : prends une photo de l’écran")}}
@@ -539,19 +632,21 @@ else if(a==="reset2"){S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcal
 });
 document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.kg){const id=t.dataset.kg,lg=logOf(id);lg.kg=t.value.replace(",",".").trim();histSet(id,{kg:lg.kg||undefined,feel:lg.feel});save()}});
 document.addEventListener("input",ev=>{if(ev.target.id==="q"){view.q=ev.target.value;drawEx()}});
-document.addEventListener("submit",ev=>{if(ev.target.id!=="pf")return;ev.preventDefault();const mode=ev.target.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():undefined};
+document.addEventListener("submit",ev=>{if(ev.target.id==="af"){ev.preventDefault();submitAuth(ev.target);return}if(ev.target.id!=="pf")return;ev.preventDefault();const mode=ev.target.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():undefined};
 const p=Object.assign({},DEF,S.profile||{});
 if(mode!=="step2"){Object.assign(p,{prenom:g("f-prenom"),sexe:g("f-sexe"),age:num(g("f-age")),taille:num(g("f-taille")),poids:num(g("f-poids")),objectif:g("f-obj"),jours:[...tmp.jours].sort((a,b)=>a-b),duree:+g("f-duree"),lieu:g("f-lieu"),exp:g("f-exp"),pompes:g("f-pompes")});
 const e=[];if(!(p.age>=16&&p.age<=90))e.push("Indique un âge entre 16 et 90 ans.");if(!(p.taille>=130&&p.taille<=220))e.push("Indique une taille entre 130 et 220 cm.");if(!(p.poids>=35&&p.poids<=200))e.push("Indique un poids entre 35 et 200 kg.");
 const ej=p.jours.length<2||p.jours.length>5;$("#e-jours").textContent=ej?"Choisis entre 2 et 5 jours.":"";$("#e-form").textContent=e.join(" ");if(e.length||ej)return}
 if(mode!=="step1"){Object.assign(p,{sante:[...tmp.sante],douleurs:[...tmp.douleurs],materiel:[...tmp.materiel],metier:g("f-metier"),prio:g("f-prio"),eviter:g("f-eviter"),regime:g("f-reg"),allergies:g("f-all"),complet:true})}
-const first=!S.profile;S.profile=p;if(first)S.start=TODAY;view.mode=p.lieu;view.swap={};save();
+p._t=Date.now();const first=!S.profile;S.profile=p;if(first)S.start=TODAY;view.mode=p.lieu;view.swap={};save();
 if(mode==="step1"){location.hash="affiner";window.scrollTo(0,0)}
 else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("Programme ajusté à ton profil")}
 else{render();flash("Profil enregistré, programme mis à jour")}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap()}});
-render();if(introOn())playIntro(true);initDesktop();
+render();if(introOn())playIntro(true);initDesktop();if(ACC.on)initAccount().then(()=>render());
+window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user)pullState();else if(ACC.pending)pushState()});
 }
 </script>
 </body>
