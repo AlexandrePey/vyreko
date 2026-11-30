@@ -504,7 +504,8 @@ if(!data||JSON.stringify(payload())!==JSON.stringify(data.data||{}))schedulePush
 async function afterLogin(user){ACC.user=user;ACC.local=false;try{localStorage.removeItem("vyreko-local")}catch(e){}
 try{const{data}=await ACC.sb.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();ACC.admin=!!data}catch(e){ACC.admin=false}
 await pullState(true)}
-async function initAccount(){ACC.on=!!(window.supabase&&window.supabase.createClient);if(!ACC.on){ACC.ready=true;return}
+async function initAccount(){if(!ACC.on){ACC.ready=true;return}
+if(/error_code=|error=/.test(location.hash)){const q=new URLSearchParams(location.hash.slice(1)),c=q.get("error_code")||"";ACC.notice=c==="otp_expired"?"Ce lien de confirmation n’est plus valide (déjà utilisé ou expiré). Connecte-toi avec ton e-mail et ton mot de passe.":"La confirmation n’a pas abouti. Connecte-toi avec ton e-mail et ton mot de passe.";ACC.tab="login";history.replaceState(null,"",location.pathname)}
 try{ACC.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vyreko-auth"}});
 ACC.sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){ACC.recovery=true;ACC.user=session?session.user:null;render()}else if(session&&session.user)ACC.user=session.user});
 const{data}=await ACC.sb.auth.getSession();if(data&&data.session&&data.session.user){ACC.user=data.session.user;ACC.ready=true;afterLogin(data.session.user).then(()=>{if(/^#(profil|admin)$/.test(location.hash))render()});return}}catch(e){}
@@ -518,7 +519,7 @@ ${up?`<label for="a-prenom">Prénom</label><input id="a-prenom" autocomplete="gi
 <label for="a-email">E-mail</label><input id="a-email" type="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.fr">
 <label for="a-pass">Mot de passe</label><input id="a-pass" type="password" autocomplete="${up?"new-password":"current-password"}" placeholder="${up?"6 caractères minimum":"Ton mot de passe"}">
 ${up?`<label class="check"><input type="checkbox" id="a-ok"><span>J’accepte que mes données d’entraînement (profil, séances, charges, ressentis, pesées) soient enregistrées sur un serveur en Europe et consultées par l’administrateur de VYREKO pour suivre ma progression et améliorer l’appli. Mes réponses santé restent sur mon appareil. Je peux supprimer mon compte et mes données à tout moment dans Profil.</span></label>`:""}
-<p class="err" id="a-err"></p><button class="btn pri" type="submit" style="width:100%">${up?"Créer mon compte":"Se connecter"}</button>
+<p class="err" id="a-err">${ACC.notice?esc(ACC.notice):""}</p><button class="btn pri" type="submit" style="width:100%">${up?"Créer mon compte":"Se connecter"}</button>
 ${up?"":`<button type="button" class="link" data-act="forgot" style="margin-top:6px">Mot de passe oublié ?</button>`}<p class="note" id="a-info"></p></form>
 <div class="auth-local"><button class="btn ghost" data-act="localmode">Continuer sans compte</button><p class="note">Tes données resteront sur cet appareil uniquement.</p></div>`}
 function accountCard(){if(!ACC.on)return "";
@@ -545,7 +546,7 @@ if(mode==="recovery"){if(pass.length<6){err.textContent="Le mot de passe doit fa
 if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent="Indique une adresse e-mail valide.";return}if(pass.length<6){err.textContent="Le mot de passe doit faire au moins 6 caractères.";return}
 if(mode==="signup"&&!$("#a-ok").checked){err.textContent="Coche l’accord sur tes données pour créer ton compte.";return}
 btn.disabled=true;btn.textContent="Un instant…";
-try{if(mode==="signup"){const prenom=g("a-prenom"),consent=new Date().toISOString();const{data,error}=await ACC.sb.auth.signUp({email,password:pass,options:{data:{prenom}}});if(error)throw error;
+try{if(mode==="signup"){const prenom=g("a-prenom"),consent=new Date().toISOString();const{data,error}=await ACC.sb.auth.signUp({email,password:pass,options:{data:{prenom},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
 if(!data.session){btn.disabled=false;btn.textContent="Créer mon compte";info.textContent="Compte créé. Ouvre le lien reçu par e-mail pour le confirmer, puis connecte-toi.";ACC.tab="login";return}
 S.consent_at=consent;ACC.consent=consent;if(S.profile&&!S.profile.prenom&&prenom)S.profile.prenom=prenom;if(!S.profile&&prenom)tmpPrenom=prenom;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await afterLogin(data.session.user);schedulePush();flash("Compte créé")}
 else{const{data,error}=await ACC.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await afterLogin(data.user);flash("Connecté")}
