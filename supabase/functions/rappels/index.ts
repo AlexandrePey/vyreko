@@ -77,7 +77,6 @@ export async function buildRequest(m: Msg, jwkText: string, contact: string) {
         "Content-Type": "application/octet-stream",
         "TTL": "10800",
         "Urgency": "normal",
-        "Topic": "vyreko-rappel",
       },
       body,
     },
@@ -88,11 +87,13 @@ export async function sendAll(messages: Msg[], env: { jwk: string; contact: stri
   const res = await Promise.allSettled(messages.slice(0, 500).map(async (m) => {
     const r = await buildRequest(m, env.jwk, env.contact);
     const out = await doFetch(r.url, r.init);
-    return { status: out.status, endpoint: m.endpoint };
+    let raison = "";
+    if (out.status >= 300 && typeof out.text === "function") raison = (await out.text().catch(() => "")).slice(0, 200);
+    return { status: out.status, endpoint: m.endpoint, raison };
   }));
   const ok = res.filter((r) => r.status === "fulfilled" && r.value.status < 300).length;
   const expires = res.flatMap((r) => r.status === "fulfilled" && (r.value.status === 404 || r.value.status === 410) ? [r.value.endpoint] : []);
-  const erreurs = res.flatMap((r) => r.status === "rejected" ? [String(r.reason)] : r.value.status >= 300 && r.value.status !== 404 && r.value.status !== 410 ? [`${r.value.status}`] : []);
+  const erreurs = res.flatMap((r) => r.status === "rejected" ? [String(r.reason)] : r.value.status >= 300 && r.value.status !== 404 && r.value.status !== 410 ? [`${r.value.status} ${r.value.raison}`.trim()] : []);
   return { total: messages.length, envoyes: ok, expires, erreurs };
 }
 
