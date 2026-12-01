@@ -270,6 +270,9 @@ nav.tabs .side-install{display:none}
 .altb{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;touch-action:manipulation}
 .altb>img,.altb>i{flex:none;width:72px;height:54px;border-radius:var(--r-sm);object-fit:cover;background:var(--surface);display:grid;place-items:center}.altb>i svg{width:24px;height:24px;stroke:var(--text-2);fill:none;stroke-width:1.6}.altt{display:flex;flex-direction:column;gap:2px;min-width:0}.altb b{font:600 var(--fs-md) var(--font-display)}.altt>span{font-size:13px;color:var(--text-2)}
 .altb:hover,.altb:active{border-color:var(--accent);background:var(--accent-bg)}
+
+.addx{width:100%;margin:4px 0 var(--sp-3);border-style:dashed}.addx svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;margin-right:6px;vertical-align:-3px}
+#isheet[data-mode=adx] .is-panel,#isheet[data-mode=swx] .is-panel{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -379,13 +382,13 @@ function loaded(id,home){const e=EX[id];if(e&&e.c){if(home&&e.h)return HW.includ
 function plan(){if(isCustom()){const w=Array(7).fill(null);S.custom.days.forEach((s,i)=>{if(T["c"+i])w[s.d]="c"+i});return w}const p=S.profile,ids=SPLIT[p.jours.length]||SPLIT[3],w=Array(7).fill(null);[...p.jours].sort((a,b)=>a-b).forEach((d,i)=>{w[d]=ids[i]});return w}
 function dtype(d){const s=plan()[d];return s?T[s].t:"repos"}
 function excluded(){const p=S.profile,x=new Set();(p.douleurs||[]).forEach(k=>PAIN[k]&&PAIN[k].x.forEach(i=>x.add(i)));if(p.eviter)x.add(p.eviter);return x}
-function session(sid,dk){if(T[sid].c)return{list:applySwaps(T[sid].e.slice(),dk),notes:[]};const ex=excluded(),out=[],notes=[];
+function session(sid,dk){if(T[sid].c)return{list:withExtras(applySwaps(T[sid].e.slice(),dk),sid,dk),notes:[]};const ex=excluded(),out=[],notes=[];
 for(const id of T[sid].e){if(!ex.has(id)){if(!out.includes(id))out.push(id);continue}
 const r=(REP[id]||[]).find(c=>!ex.has(c)&&!out.includes(c)&&!T[sid].e.includes(c));
 if(r){out.push(r);notes.push(`${EX[id].n} remplacé par ${EX[r].n.toLowerCase()}`)}else notes.push(`${EX[id].n} retiré`)}
 const n=NB[S.profile.duree]||6,list=out.slice(0,n);
 for(const c of EXTRA[T[sid].t]){if(list.length>=n)break;if(!ex.has(c)&&!list.includes(c))list.push(c)}
-return{list:applySwaps(list,dk),notes}}
+return{list:withExtras(applySwaps(list,dk),sid,dk),notes}}
 function weekIdx(){const m=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};return Math.max(1,Math.round((m(new Date())-m(new Date((S.start||TODAY)+"T12:00:00")))/(7*864e5))+1)}
 const deload=()=>weekIdx()%5===0;
 function volAdj(){const r=Object.keys(S.ratings).sort().slice(-3).map(k=>S.ratings[k]);if(r.length<2)return 0;const a=r.reduce((x,y)=>x+y,0)/r.length;return a>=4.5?-1:a<=2?1:0}
@@ -426,11 +429,11 @@ function macros(n,noK){const P=n.pr*4/n.k*100,G=n.gl*4/n.k*100,L=n.li*9/n.k*100;
 return `<div class="macros"${noK?' style="grid-template-columns:repeat(3,minmax(0,1fr))"':""}>${noK?"":`<div class="m"><b>${fmt(n.k)}</b><span>kcal</span></div>`}<div class="m"><b>${n.pr} g</b><span><i style="background:var(--accent)"></i>protéines</span></div><div class="m"><b>${n.gl} g</b><span><i style="background:var(--accent-2)"></i>glucides</span></div><div class="m"><b>${n.li} g</b><span><i style="background:var(--text)"></i>lipides</span></div></div>
 <div class="bar" aria-hidden="true"><i style="width:${P.toFixed(1)}%;background:var(--accent)"></i><i style="width:${G.toFixed(1)}%;background:var(--accent-2)"></i><i style="width:${L.toFixed(1)}%;background:var(--text)"></i></div>`}
 function isHome(id){if(EX[id]&&!EX[id].h)return false;const m=view.mode==="maison";return view.swap[id]?!m:m}
-function exCard(id,i,d){const e=EX[id],sid=plan()[d],home=isHome(id),v=home?hv(id):null,ds=dose(id,i,home,sid),lg=(S.logs[dateKey(d)]||{})[id]||{},done=lg.done||0,pv=prev(id),adv=advice(id,home),nm=home?v.n:e.n,ld=loaded(id,home),th=thumb(id,home),bare=e.c&&!e.ref,swo=swapOf(id,dateKey(d));
+function exCard(id,i,d){const e=EX[id],sid=plan()[d],home=isHome(id),v=home?hv(id):null,ds=dose(id,i,home,sid),lg=(S.logs[dateKey(d)]||{})[id]||{},done=lg.done||0,pv=prev(id),adv=advice(id,home),nm=home?v.n:e.n,ld=loaded(id,home),th=thumb(id,home),bare=e.c&&!e.ref,swo=swapOf(id,dateKey(d)),xo=extraOf(id,sid,dateKey(d));
 const info=home?`${demo(id,true)}<p>${v.x}</p><p class="note">Plus dur : ${v.p}</p><p class="note">Remplace en salle : ${e.n}.</p>`:bare?`<p class="s mut" style="margin-top:0">Exercice de ton programme : pas encore de photo ni de fiche dans VYREKO.</p>${vid(e.n)}`:`${demo(id,false)}${e.eq?`<p><b>${e.eq}.</b> ${e.r}</p>`:""}<p>${e.x}</p>${e.h?`<p class="note">Sans matériel : ${hv(id).n}.</p>`:""}`;
 return `<article class="card"><div class="ex"><button class="thumb" data-act="open" aria-label="${bare?"Voir des vidéos de":"Voir la démo de"} ${nm}">${th?`<img src="${th}" alt="" loading="lazy">`:IC.dumb}</button><div><h3>${nm}</h3><p class="dose"><b>${ds.txt}</b>${ds.rest?`<span>repos ${restTxt(ds.rest)}</span>`:""}</p></div>
-<div class="exb">${e.h?`<button class="swap" data-act="swap" data-id="${id}" aria-label="Passer à la version ${home?"salle":"maison"}">${IC.swap}${home?"Salle":"Maison"}</button>`:""}${home?"":`<button class="swap" data-act="chg" data-id="${id}" aria-label="Changer ${nm} pour un exercice équivalent">${IC_CHG}Changer</button>`}</div></div>
-${swo?`<p class="swn">À la place de ${EX[swo.o].n.toLowerCase()}${swo.day?", pour cette séance":""}.<button class="link" data-act="unswap" data-id="${swo.o}">Remettre</button></p>`:""}
+<div class="exb">${e.h?`<button class="swap" data-act="swap" data-id="${id}" aria-label="Passer à la version ${home?"salle":"maison"}">${IC.swap}${home?"Salle":"Maison"}</button>`:""}${home||xo?"":`<button class="swap" data-act="chg" data-id="${id}" aria-label="Changer ${nm} pour un exercice équivalent">${IC_CHG}Changer</button>`}</div></div>
+${xo?`<p class="swn">${xo.day?"Ajouté à cette séance.":"Ajouté à chaque séance "+T[sid].n+"."}<button class="link" data-act="unextra" data-id="${id}">Retirer</button></p>`:""}${swo?`<p class="swn">À la place de ${EX[swo.o].n.toLowerCase()}${swo.day?", pour cette séance":""}.<button class="link" data-act="unswap" data-id="${swo.o}">Remettre</button></p>`:""}
 ${adv?`<p class="adv">${adv}</p>`:""}
 <details><summary>${home?"Photos et exécution":bare?"Vidéos":e.np?"Réglages, exécution et vidéos":e.alt?"Photos, réglages et exécution":e.eq?"Photos, réglages et exécution":"Photos et exécution"}</summary>${info}</details>
 ${ld?setRows(id,ds,lg,pv,nm):`<div class="sets"><span class="s mut" style="margin-right:4px">Séries</span>${Array.from({length:ds.ser},(_,j)=>`<button class="set" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${j+1}</button>`).join("")}</div>`}
@@ -451,7 +454,7 @@ const notes=[];if(deload()&&!s.c)notes.push("Semaine allégée : une série de m
 if(va<0)notes.push("Tes dernières séances étaient très dures : une série de moins par exercice.");if(va>0)notes.push("Tes dernières séances étaient faciles : une série de plus par exercice.");
 if(ss.notes.length)notes.push("Adapté à ton profil : "+ss.notes.join(", ")+".");
 if(notes.length)h+=`<div class="banner">${notes.join("<br>")}</div>`;
-h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
+h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button><p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
 const r=S.ratings[dateKey(d)],L=["Très facile","Facile","Correct","Dur","Épuisant"];
 h+=`<section class="card"><h3>Fin de séance</h3><p class="s mut">Comment c’était, globalement ? Ta réponse règle le volume des prochaines séances.</p><div class="rate">${[1,2,3,4,5].map(v=>`<button class="day" data-act="rate" data-v="${v}" aria-pressed="${r===v}" aria-label="${L[v-1]}" style="--rc:${RC[v-1]};--rci:${RCI[v-1]}"><i style="background:${RC[v-1]}"></i><b>${v}</b><span style="font-size:11px">${L[v-1]}</span></button>`).join("")}</div></section>`}
 h+=`<section class="card inst-av"><h3>Installe VYREKO</h3><p class="s mut">L’appli aura sa propre fenêtre et son icône, et se mettra à jour toute seule.</p><button class="btn pri" data-act="install">Installer l’appli</button></section>`;
@@ -583,7 +586,7 @@ o.ratings=Object.assign({},R.ratings||{},L.ratings||{});
 const wb={};(R.weights||[]).forEach(w=>wb[w.d]=w);(L.weights||[]).forEach(w=>wb[w.d]=w);o.weights=Object.values(wb).sort((a,b)=>a.d<b.d?-1:1);
 const st=[R.start,L.start].filter(Boolean).sort();o.start=st[0]||null;
 if((R.lastAdj||"")>(L.lastAdj||"")){o.kcalAdj=R.kcalAdj||0;o.lastAdj=R.lastAdj}else{o.kcalAdj=L.kcalAdj||0;o.lastAdj=L.lastAdj||null}
-o.settings=Object.assign({intro:true,son:true},R.settings||{},L.settings||{});o.custom=R.custom&&(!L.custom||(R.custom._t||0)>(L.custom._t||0))?R.custom:L.custom||null;if(!o.custom)delete o.custom;o.swaps=R.swaps&&(!L.swaps||(R.swaps._t||0)>(L.swaps._t||0))?R.swaps:L.swaps||null;if(!o.swaps)delete o.swaps;return o}
+o.settings=Object.assign({intro:true,son:true},R.settings||{},L.settings||{});o.custom=R.custom&&(!L.custom||(R.custom._t||0)>(L.custom._t||0))?R.custom:L.custom||null;if(!o.custom)delete o.custom;o.swaps=R.swaps&&(!L.swaps||(R.swaps._t||0)>(L.swaps._t||0))?R.swaps:L.swaps||null;if(!o.swaps)delete o.swaps;o.extra=R.extra&&(!L.extra||(R.extra._t||0)>(L.extra._t||0))?R.extra:L.extra||null;if(!o.extra)delete o.extra;return o}
 async function pullState(force){if(!ACC.user||!ACC.sb||!navigator.onLine)return;if(!force&&Date.now()-ACC.pullAt<20000)return;ACC.pullAt=Date.now();
 try{const ad=await ACC.sb.from("admins").select("user_id").eq("user_id",ACC.user.id).maybeSingle();const was=ACC.admin;ACC.admin=!!(ad&&ad.data);if(was!==ACC.admin&&location.hash==="#profil")render()}catch(e){}
 try{const{data,error}=await ACC.sb.from("etats").select("data,consent_at").eq("user_id",ACC.user.id).maybeSingle();if(error)return;
@@ -990,6 +993,28 @@ const lim=dateKey(-14);Object.keys(w.d).forEach(k=>{if(k<lim||!Object.keys(w.d[k
 flash(`${EX[o].n} remplacé par ${EX[nid].n.toLowerCase()}${SWX.scope==="p"?", dans toutes tes séances":", pour cette séance"}`)}
 function unswap(o){const w=SW(),dk=dateKey(view.day);if(w.d[dk]&&w.d[dk][o])delete w.d[dk][o];else delete w.p[o];w._t=Date.now();save();render();flash(`${EX[o].n} est de retour`)}
 
+// ===== Ajouter un exercice à une séance =====
+const GORD=["Pecs","Dos","Épaules","Biceps","Triceps","Jambes","Ischios","Fessiers","Mollets","Abdos"];
+const XT=()=>{const w=S.extra||(S.extra={});w.p=w.p||{};w.d=w.d||{};return w};
+function withExtras(list,sid,dk){const w=S.extra||{},add=[...((w.p||{})[sid]||[]),...((dk&&w.d&&w.d[dk])||[])],out=list.slice();add.forEach(id=>{if(EX[id]&&!out.includes(id))out.push(id)});return out}
+function extraOf(id,sid,dk){const w=S.extra||{};if(dk&&w.d&&(w.d[dk]||[]).includes(id))return{day:1};if(((w.p||{})[sid]||[]).includes(id))return{day:0};return null}
+const IC_PLUS2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
+const ADX={scope:"d",g:"Dos"};
+function addList(){const sid=plan()[view.day],dk=dateKey(view.day),cur=sid?session(sid,dk).list:[],pe=painEx();
+return Object.keys(EX).filter(id=>{const e=EX[id];return !e.c&&!e.np&&e.g===ADX.g&&!cur.includes(id)&&!pe.has(id)&&!(e.alt&&pe.has(e.ref))}).sort((a,b)=>(EX[a].alt?1:0)-(EX[b].alt?1:0))}
+function addSheetHTML(){const sid=plan()[view.day],L=addList();
+return `<p class="pad-t">Ajouter un exercice</p><p class="s mut" style="margin:4px 0 12px">Il s’ajoute à la fin de ta séance ${T[sid]?T[sid].n:""}, avec ses séries à noter.</p>
+<div class="seg" role="group" aria-label="Durée de l’ajout" style="margin:0 0 6px">${[["d","Juste cette séance"],["p","À chaque fois"]].map(([k,l])=>`<button data-act="adx-scope" data-v="${k}" aria-pressed="${ADX.scope===k}">${l}</button>`).join("")}</div>
+<p class="note" id="adx-n" style="margin:0 0 12px">${ADX.scope==="p"?`Il reviendra à chaque séance ${T[sid]?T[sid].n:""}, jusqu’à ce que tu le retires.`:"Seulement pour cette séance."}</p>
+<div class="chips" role="group" aria-label="Muscles" style="margin-bottom:12px">${GORD.map(g=>`<button class="chip" data-act="adx-g" data-v="${g}" aria-pressed="${ADX.g===g}">${g}</button>`).join("")}</div>
+<div class="alts adx-l">${L.map(x=>`<button class="altb" data-act="adx-pick" data-id="${x}">${thumb(x,false)?`<img src="${thumb(x,false)}" alt="" loading="lazy">`:`<i>${IC.dumb}</i>`}<span class="altt"><b>${EX[x].n}</b><span>${EX[x].eq}</span></span></button>`).join("")||`<p class="s mut">Tous les exercices de ce groupe sont déjà dans ta séance.</p>`}</div>
+<button class="btn ghost" data-act="is-close" style="width:100%;margin-top:10px">Annuler</button>`}
+function addSheet(){ADX.scope="d";const el=$("#isheet");if(!el)return;el.dataset.mode="adx";el.setAttribute("aria-label","Ajouter un exercice");el.querySelector(".is-panel").innerHTML=nb(addSheetHTML());el.hidden=false}
+function addRefresh(){const p=$("#isheet .is-panel"),y=p?p.scrollTop:0;if(p){p.innerHTML=nb(addSheetHTML());p.scrollTop=y}}
+function addPick(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(ADX.scope==="p")(w.p[sid]=w.p[sid]||[]).push(id);else(w.d[dk]=w.d[dk]||[]).push(id);
+const lim=dateKey(-14);Object.keys(w.d).forEach(k=>{if(k<lim||!w.d[k].length)delete w.d[k]});w._t=Date.now();closeSheet();save();render();
+flash(`${EX[id].n} ajouté${ADX.scope==="p"?` à chaque séance ${unesc(T[sid].n)}`:" à cette séance"}`);setTimeout(()=>{const a=[...document.querySelectorAll("#app article.card")].pop();if(a)a.scrollIntoView({behavior:"smooth",block:"center"})},80)}
+function unextra(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(w.d[dk]&&w.d[dk].includes(id))w.d[dk]=w.d[dk].filter(x=>x!==id);else if(w.p[sid])w.p[sid]=w.p[sid].filter(x=>x!==id);w._t=Date.now();save();render();flash(`${EX[id].n} retiré de la séance`)}
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -1082,6 +1107,11 @@ else if(a==="idels"){const I=view.imp,si=+b.closest("[data-si]").dataset.si,n=I.
 else if(a==="isave"){saveImport()}
 else if(a==="music"){openMusic()}
 else if(a==="chg"){swapSheet(b.dataset.id)}
+else if(a==="adx"){addSheet()}
+else if(a==="adx-scope"){ADX.scope=b.dataset.v;addRefresh()}
+else if(a==="adx-g"){ADX.g=b.dataset.v;addRefresh()}
+else if(a==="adx-pick"){addPick(b.dataset.id)}
+else if(a==="unextra"){unextra(b.dataset.id)}
 else if(a==="swx-scope"){SWX.scope=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const n=$("#swx-n");if(n)n.textContent=SWX.scope==="p"?"Il prendra sa place dans toutes tes séances, jusqu’à ce que tu le remettes.":"Seulement pour cette séance."}
 else if(a==="swx-pick"){swapPick(b.dataset.id)}
 else if(a==="unswap"){unswap(b.dataset.id)}
