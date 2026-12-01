@@ -2,7 +2,7 @@
    Pages, styles et scripts : le réseau d'abord (la dernière version à chaque ouverture), la copie locale si hors connexion.
    Images et polices : la copie locale d'abord, rafraîchie en arrière-plan.
    Module de lecture des photos (lib/ocr) : téléchargé à la première utilisation, puis gardé. */
-const CACHE = "vyreko-v4";
+const CACHE = "vyreko-v5";
 const CORE = ["./", "./index.html", "./ds.css", "./manifest.webmanifest", "./lib/supabase.js", "./fonts/inter.woff2", "./fonts/space-grotesk.woff2",
   "./brand/vyreko-horizontal-fond-sombre.png", "./brand/vyreko-monogramme.png", "./brand/intro-nom.png", "./brand/intro-slogan.png", "./brand/vyreko-icone-192.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });
@@ -22,4 +22,32 @@ self.addEventListener("fetch", e => {
     e.respondWith(fetch(r, { cache: "no-cache" }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); } return res; })
       .catch(() => caches.match(r).then(hit => hit || caches.match("./index.html"))));
   }
+});
+
+/* Rappels de séance : affiche la notification envoyée par le serveur, puis ouvre l'appli au bon écran */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "VYREKO", {
+    body: d.body || "",
+    icon: "brand/vyreko-icone-192.png",
+    badge: "brand/vyreko-badge-96.png",
+    tag: "vyreko-rappel",
+    renotify: true,
+    data: { url: d.url || "#aujourdhui" }
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const hash = (e.notification.data && e.notification.data.url) || "#aujourdhui";
+  const target = new URL("index.html" + hash, self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) {
+      if (c.url.startsWith(self.registration.scope)) {
+        return c.focus().then((w) => (w && "navigate" in w ? w.navigate(target) : w)).catch(() => c);
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
 });

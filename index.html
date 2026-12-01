@@ -261,6 +261,7 @@ nav.tabs .side-install{display:none}
 .schk svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .schk[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
 @media(min-width:1024px){.srows{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+.rap-ex{border-left:2px solid var(--accent);padding-left:10px;line-height:1.5}.rap-ex b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -344,7 +345,7 @@ try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw)
 if(S.profile&&!S.profile.duree){const nv=S.profile.niveau;S.profile=Object.assign({},DEF,S.profile,{duree:60,exp:{debutant:"6m",inter:"2a",confirme:"2a+"}[nv]||"6m",pompes:{debutant:"6",inter:"16",confirme:"30"}[nv]||"6",complet:false})}
 if(S.last){S.hist=S.hist||{};Object.entries(S.last).forEach(([id,kg])=>{if(!S.hist[id])S.hist[id]=[{d:"2000-01-01",kg:String(kg)}]});delete S.last}
 S.settings=Object.assign({intro:true,son:true},S.settings||{});S.hist=S.hist||{};S.ratings=S.ratings||{};S.weights=S.weights||[];S.logs=S.logs||{};if(S.profile&&!S.start)S.start=TODAY;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedulePush==="function")schedulePush()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedulePush==="function")schedulePush();if(typeof rapSyncSoon==="function")rapSyncSoon()};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g,"\u00a0");
@@ -526,7 +527,7 @@ return head+`<form id="pf" data-mode="${mode}" class="${tmp.pm==="perso"?"pm-per
 function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button class="btn pri" data-act="iedit">Modifier</button><button class="btn" data-act="inew">Importer un autre</button><button class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button class="btn pri" data-act="ion">Reprendre mon programme</button><button class="btn" data-act="inew">Importer un autre</button>`:`<button class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
-function rProf(){const f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+'<div class="cols"><div class="col-main">'+progCard()+f.slice(fi)+'</div><aside class="col-side">'+musicCard()+accountCard()+inviteCard()+`<section class="card" style="margin-top:var(--sp-6)"><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>${installCard()}
+function rProf(){const f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+'<div class="cols"><div class="col-main">'+progCard()+f.slice(fi)+'</div><aside class="col-side">'+rappelCard()+musicCard()+accountCard()+inviteCard()+`<section class="card" style="margin-top:var(--sp-6)"><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>${installCard()}
 <section class="card"><h3>Tes données</h3><p class="s mut">Elles restent dans ce navigateur, sur cet appareil. Fais une sauvegarde avant de changer de téléphone.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copier une sauvegarde</button><button class="btn" data-act="restore">Restaurer</button>${ACC.user?"":`<button class="btn" data-act="reset" style="color:var(--danger)">Tout effacer</button>`}</div><div id="dz"></div></section></aside></div>`}
 function flash(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(flash.h);flash.h=setTimeout(()=>el.classList.remove("on"),3200)}
 function installCard(){return `<section class="card"><h3>Appli Windows</h3><div class="inst-av"><p class="s mut">Installe VYREKO sur cet ordinateur : sa propre fenêtre, son icône, sans passer par Claude.</p><button class="btn pri" data-act="install">Installer l’appli</button></div><p class="s mut inst-done">VYREKO est installée sur cet ordinateur.</p><div class="inst-un"><p class="s mut">Installe VYREKO pour l’ouvrir comme une vraie appli, avec son icône.</p><button class="btn" data-act="howto">Comment l’installer</button></div></section>`}
@@ -870,6 +871,49 @@ function setRows(id,ds,lg,pv,nm){const done=lg.done||0,inc=pv&&pv.feel==="facile
 return `<div class="srow${j<done?" done":""}"><span class="sn">Série ${j+1}</span><button class="skg${v?" on":""}" data-act="skg" data-id="${id}" data-n="${j+1}" data-sug="${esc(sg)}" aria-label="Charge de la série ${j+1} : ${v?esc(kgs(num(v)))+" kg":"à noter"}">${v?esc(kgs(num(v)))+" kg":`<span class="mut">${sg?esc(kgs(num(sg)))+" kg":"kg"}</span>`}</button><button class="schk" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${IC_CHK}</button></div>`}).join("")}</div>`}
 function setMig(lg){if(!lg.sk){const n=Math.max(lg.done||0,lg.kg?1:0);lg.sk=Array.from({length:n},()=>lg.kg||"")}return lg.sk}
 function setTop(id,lg){const t=Math.max(0,...lg.sk.map(num).filter(x=>x>0));lg.kg=t?String(t):"";histSet(id,{kg:lg.kg||undefined,s:lg.sk.slice(),feel:lg.feel})}
+// ===== Rappels de séance (notifications Web Push, envoyées par Supabase) =====
+const VAPID_PUB="BDz2dShaXt9-PpPCvIhsPlcjNow_jx_Qx65Hbm6mzN009FEAAzQMqo4uRb3uSx2tMVYInpXhAXoIviiOblKxYf0",RAP_ON=true;
+const unesc=t=>String(t??"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
+const PUSH_OK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const TZ=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris"}catch(e){return "Europe/Paris"}};
+const ymd=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+function rapCfg(){let c={};try{c=JSON.parse(localStorage.getItem("vy-rappel"))||{}}catch(e){}return Object.assign({on:false,min:1080,ton:"coach"},c)}
+function rapSave(c){try{localStorage.setItem("vy-rappel",JSON.stringify(c))}catch(e){}}
+function sessMins(sid){return Math.round(session(sid).list.reduce((a,id,i)=>{const ds=dose(id,i,isHome(id),sid);return a+ds.ser*(40+ds.rest)},0)/60)+8}
+function rapTip(list,pote){for(const id of list){const H=S.hist[id];if(!H||!H.length||!loaded(id,isHome(id)))continue;const h=H[H.length-1],kg=num(h.kg);if(!(kg>0))continue;const nm=unesc(EX[id].n),inc=["squat","presse"].includes(EX[id].ref||id)?5:2.5;
+if(h.feel==="facile")return pote?`${nm} : on tente ${kgs(kg+inc)} kg ?`:`${nm} : vise ${kgs(kg+inc)} kg.`;if(h.feel==="dur")return pote?`${nm} : on reste à ${kgs(kg)} kg, propre.`:`${nm} : reste à ${kgs(kg)} kg.`;return pote?`${nm} : ${kgs(kg)} kg, et une rép de plus.`:`${nm} : ${kgs(kg)} kg, une répétition de plus.`}
+const f=list[0];return f?(pote?`On attaque par ${unesc(EX[f].n).toLowerCase()}.`:`Premier exercice : ${unesc(EX[f].n).toLowerCase()}.`):""}
+function rapMsgs(c){c=c||rapCfg();const pote=c.ton==="pote",out=[];
+for(let k=0;k<8;k++){const dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+k);const d=ymd(dt),wd=(dt.getDay()+6)%7,sid=S.profile?plan()[wd]:null;
+if(sid&&T[sid]){const nm=unesc(T[sid].n),ss=session(sid),n=ss.list.length,tip=rapTip(ss.list,pote);out.push({d,m:c.min,t:pote?`C’est jour de ${nm} 💪`:`Séance du jour : ${nm}`,b:`${n} exercice${n>1?"s":""}, environ ${sessMins(sid)} min.${tip?" "+tip:""}`,u:"#aujourdhui"})}
+if(wd===6)out.push({d,m:c.min===510?540:510,t:pote?"C’est l’heure de la pesée !":"Pesée de la semaine",b:pote?"À jeun, avant le p’tit déj : 30 secondes et tes calories suivent.":"Le matin à jeun : note ton poids, tes calories s’ajustent.",u:"#aujourdhui"})}
+if(c.test&&c.test.until>Date.now())out.push({d:c.test.d,m:c.test.m,t:"Test VYREKO",b:"Les rappels marchent. Le prochain arrivera avant ta séance.",u:"#profil"});
+return out}
+function rapExample(c){const m=rapMsgs(c).find(x=>x.u==="#aujourdhui"&&!/pesée/i.test(x.t));return m?`Exemple :<br><b>${esc(m.t)}</b><br>${esc(m.b)}`:""}
+function rapSyncSoon(){clearTimeout(window.__rapT);window.__rapT=setTimeout(rapSync,2500)}
+async function rapSync(){const c=rapCfg();if(!RAP_ON||!c.on||!ACC.user||!ACC.sb||!navigator.onLine||!PUSH_OK())return;
+try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub){c.on=false;rapSave(c);return}const j=sub.toJSON();
+const{error}=await ACC.sb.from("rappels").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,tz:TZ(),planning:rapMsgs(c),updated_at:new Date().toISOString()},{onConflict:"endpoint"});
+const c2=rapCfg();c2.err=error?String(error.message||error):"";c2.sync=Date.now();rapSave(c2)}catch(e){}}
+async function rapDrop(){const c=rapCfg();try{if(PUSH_OK()&&ACC.sb){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await ACC.sb.from("rappels").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}}catch(e){}c.on=false;c.err="";delete c.test;rapSave(c)}
+function rapSay(t){const e=$("#rap-st");if(e)e.textContent=t}
+async function rapOn(){if(!ACC.user){rapSay("Connecte-toi à ton compte pour recevoir les rappels.");return}
+if(!PUSH_OK()){rapSay(IS_IOS&&!IS_STANDALONE()?"Sur iPhone, ajoute d’abord VYREKO à l’écran d’accueil, puis ouvre-la depuis son icône.":"Ce navigateur ne gère pas les notifications. Essaie Chrome, Edge ou Safari à jour.");return}
+let perm=Notification.permission;if(perm==="default"){try{perm=await Notification.requestPermission()}catch(e){perm="default"}}
+if(perm!=="granted"){rapSay(perm==="denied"?"Les notifications sont bloquées pour VYREKO. Autorise-les dans les réglages de ton appareil, puis réessaie.":"Tu n’as pas autorisé les notifications : touche Activer et choisis Autoriser.");return}
+rapSay("Activation…");
+try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub){const r=VAPID_PUB.replace(/-/g,"+").replace(/_/g,"/"),bin=atob(r+"===".slice((r.length+3)%4));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(bin,x=>x.charCodeAt(0))})}
+const c=rapCfg();c.on=true;rapSave(c);await rapSync();const c2=rapCfg();render();flash(c2.err?"Rappels activés sur l’appareil, mais pas encore enregistrés : réessaie avec une connexion":"Rappels activés : le prochain arrivera avant ta séance")}
+catch(e){rapSay("L’activation n’a pas abouti. Vérifie ta connexion et réessaie.")}}
+function rappelCard(){if(!ACC.on||!RAP_ON)return "";const c=rapCfg(),ios=IS_IOS&&!IS_STANDALONE();let b;
+if(!ACC.user)b=`<p class="s mut">Avec un compte, VYREKO te rappelle tes séances, même quand l’appli est fermée.</p>`;
+else if(!PUSH_OK())b=ios?`<p class="s mut">Sur iPhone, les rappels ne marchent que depuis l’icône VYREKO de l’écran d’accueil. Ajoute-la (Partager, puis « Sur l’écran d’accueil ») et ouvre l’appli depuis l’icône.</p>`:`<p class="s mut">Ce navigateur ne gère pas les notifications. Essaie Chrome, Edge ou Safari à jour.</p>`;
+else{const H=[];for(let m=360;m<=1320;m+=30)H.push([m,`${Math.floor(m/60)} h ${m%60?"30":"00"}`]);const ex=rapExample(c);
+b=`<p class="s mut">Un rappel les jours de séance, avec ta séance et la charge à viser, plus la pesée le dimanche matin. Rien les autres jours.</p>
+<div class="grid2"><div><label for="rap-min">Heure du rappel</label><select id="rap-min">${opt(H,c.min)}</select></div><div><label for="rap-ton">Ton des messages</label><select id="rap-ton">${opt([["coach","Coach"],["pote","Pote"]],c.ton)}</select></div></div>
+<p class="note rap-ex" id="rap-ex">${ex}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${c.on?`<button class="btn" data-act="rap-test">M’envoyer un test</button><button class="link" data-act="rap-off" style="color:var(--text-2)">Désactiver</button>`:`<button class="btn pri" data-act="rap-on">Activer les rappels</button>`}</div>
+<p class="s" id="rap-st" role="status" style="margin:10px 0 0">${c.on?(c.err?"Pas encore enregistrés sur le serveur : ouvre l’appli avec une connexion.":"Activés sur cet appareil."):""}</p>`}
+return `<section class="card" id="rapCard"><h3>Rappels de séance</h3>${b}</section>`}
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -927,7 +971,7 @@ else if(a==="atab"){ACC.tab=b.dataset.t;render()}
 else if(a==="localmode"){ACC.local=true;try{localStorage.setItem("vyreko-local","1")}catch(e){}render()}
 else if(a==="goauth"){ACC.local=false;try{localStorage.removeItem("vyreko-local")}catch(e){}ACC.tab="signup";render();window.scrollTo(0,0)}
 else if(a==="forgot"){const em=($("#a-email")||{}).value||"",err=$("#a-err"),info=$("#a-info");if(!/^\S+@\S+\.\S+$/.test(em.trim())){err.textContent="Indique d’abord ton adresse e-mail.";return}ACC.sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)err.textContent=authMsg(error);else{err.textContent="";info.textContent="Si un compte existe avec cette adresse, un e-mail pour changer le mot de passe vient d’être envoyé."}})}
-else if(a==="logout"){(async()=>{if(ACC.pending)await pushState();try{await ACC.sb.auth.signOut()}catch(e){}ACC.user=null;ACC.admin=false;S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null,settings:S.settings||{intro:true,son:true}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ACC.tab="login";history.replaceState(null,"",location.pathname);render();window.scrollTo(0,0)})()}
+else if(a==="logout"){(async()=>{if(ACC.pending)await pushState();if(rapCfg().on)await rapDrop();try{await ACC.sb.auth.signOut()}catch(e){}ACC.user=null;ACC.admin=false;S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null,settings:S.settings||{intro:true,son:true}};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ACC.tab="login";history.replaceState(null,"",location.pathname);render();window.scrollTo(0,0)})()}
 else if(a==="delacc"){$("#accz").innerHTML=`<p class="s" style="margin-top:12px">Ton compte et toutes tes données enregistrées en ligne seront supprimés définitivement.</p><button class="btn" data-act="delacc2" style="color:var(--danger)">Oui, supprimer mon compte</button>`}
 else if(a==="delacc2"){(async()=>{const{error}=await ACC.sb.rpc("supprimer_mon_compte");if(error){$("#accz").innerHTML=`<p class="err">${esc(authMsg(error))}</p>`;return}try{await ACC.sb.auth.signOut()}catch(e){}ACC.user=null;ACC.admin=false;S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null,settings:{intro:true,son:true}};try{localStorage.removeItem(KEY)}catch(e){}history.replaceState(null,"",location.pathname);render();flash("Compte supprimé")})()}
 else if(a==="recap"){openRecap()}
@@ -961,6 +1005,9 @@ else if(a==="iadds"){const I=view.imp,used=new Set(I.draft.map(s=>s.d)),d=[0,1,2
 else if(a==="idels"){const I=view.imp,si=+b.closest("[data-si]").dataset.si,n=I.draft[si].n;I.draft.splice(si,1);if(!I.draft.length)I.draft=null;render();flash(n?`Séance « ${n} » retirée`:"Séance retirée")}
 else if(a==="isave"){saveImport()}
 else if(a==="music"){openMusic()}
+else if(a==="rap-on"){rapOn()}
+else if(a==="rap-off"){rapDrop().then(()=>{render();flash("Rappels désactivés sur cet appareil")})}
+else if(a==="rap-test"){const c=rapCfg(),n=new Date();c.test={d:ymd(n),m:n.getHours()*60+n.getMinutes(),until:Date.now()+20*6e4};rapSave(c);rapSay("Envoi du test…");rapSync().then(()=>{const c2=rapCfg();rapSay(c2.err?"Le test n’a pas pu être programmé : vérifie ta connexion.":"Test programmé : il arrive d’ici 5 minutes, même si tu fermes l’appli.")})}
 else if(a==="kg"){const id=b.dataset.id,e=EX[id],lg=logOf(id),pv=prev(id),k=(S.logs[dateKey(view.day)]||{})[id];openPad({title:`Charge : ${e?(isHome(id)&&hv(id)?hv(id).n:e.n):""}`,label:"Charge en kg",sub:pv&&pv.kg?`Dernière fois : ${esc(kgs(num(pv.kg)))} kg${pv.feel==="facile"?", c’était facile":pv.feel==="dur"?", c’était dur":""}`:"Première fois : note la charge que tu prends",val:k&&k.kg,base:pv&&pv.kg,steps:[-2.5,-1,1,2.5],ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id);l.kg=v===""?"":String(v);histSet(id,{kg:l.kg||undefined,feel:l.feel});save();render()}})}
 else if(a==="wpad"){const W=S.weights,last=W[W.length-1];openPad({title:"Ton poids ce matin",label:"Ton poids en kg",sub:last?`Dernière pesée : ${esc(kgs(last.kg))} kg`:"",val:"",base:last?last.kg:S.profile.poids,steps:[-.5,-.1,.1,.5],ok:v=>{if(!(v>=35&&v<=200))return "Indique un poids entre 35 et 200 kg.";flash(addWeight(Math.round(v*10)/10));render()}})}
 else if(a==="pad-k"){padKey(b.dataset.k)}
@@ -983,7 +1030,7 @@ else if(a==="restore2"){try{const o=JSON.parse($("#rz").value);if(!o||!o.profile
 else if(a==="reset"){$("#dz").innerHTML=`<p class="s">Ton profil et ton suivi seront effacés de cet appareil.</p><button class="btn" data-act="reset2" style="color:var(--red)">Oui, tout effacer</button>`}
 else if(a==="reset2"){S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null};try{localStorage.removeItem(KEY)}catch(e){}view.mode=null;location.hash="";render();window.scrollTo(0,0)}
 });
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="imp-file"){runOCR(t.files&&t.files[0]);t.value="";return}if(t.dataset&&t.dataset.f&&t.closest("#imp-ed")){impField(t);impRefresh(t);return}if(t.dataset&&t.dataset.kg){const id=t.dataset.kg,lg=logOf(id);lg.kg=t.value.replace(",",".").trim();histSet(id,{kg:lg.kg||undefined,feel:lg.feel});save()}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="rap-min"||t.id==="rap-ton"){const c=rapCfg();if(t.id==="rap-min")c.min=+t.value;else c.ton=t.value;rapSave(c);const e=$("#rap-ex");if(e)e.innerHTML=nb(rapExample(c));if(c.on){rapSay("Enregistrement…");rapSync().then(()=>{const c2=rapCfg();rapSay(c2.err?"Pas encore enregistré sur le serveur.":"Enregistré.")})}return}if(t.id==="imp-file"){runOCR(t.files&&t.files[0]);t.value="";return}if(t.dataset&&t.dataset.f&&t.closest("#imp-ed")){impField(t);impRefresh(t);return}if(t.dataset&&t.dataset.kg){const id=t.dataset.kg,lg=logOf(id);lg.kg=t.value.replace(",",".").trim();histSet(id,{kg:lg.kg||undefined,feel:lg.feel});save()}});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q"){view.q=t.value;drawEx()}else if(t.id==="imp-txt"&&view.imp){view.imp.raw=t.value}else if(t.dataset&&t.dataset.f&&t.closest("#imp-ed"))impField(t)});
 document.addEventListener("paste",ev=>{if(location.hash!=="#importer"||!view.imp)return;const it=[...((ev.clipboardData&&ev.clipboardData.items)||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!it)return;ev.preventDefault();runOCR(it.getAsFile())});
 ["dragover","dragleave","drop"].forEach(tp=>document.addEventListener(tp,ev=>{const z=ev.target.closest&&ev.target.closest("#imp-drop");if(!z)return;ev.preventDefault();z.classList.toggle("over",tp==="dragover");if(tp==="drop"){const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)runOCR(f)}}));
@@ -999,9 +1046,9 @@ else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("P
 else{render();flash("Profil enregistré, programme mis à jour")}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet()}});
-syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>render());
+syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user)pullState();else if(ACC.pending)pushState()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user){pullState();rapSyncSoon()}else if(ACC.pending)pushState()});
 }
 </script>
 </body>
