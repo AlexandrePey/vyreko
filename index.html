@@ -349,6 +349,8 @@ body.has-rest #app{padding-bottom:96px}
 @keyframes rbend{0%{box-shadow:0 0 0 0 rgb(var(--rest-rgb)/.7)}100%{box-shadow:0 0 0 20px rgb(var(--rest-rgb)/0)}}
 @media (prefers-reduced-motion:reduce){.restpop,.restpop .rp-card,.restpop.out,.restpop.out .rp-card{animation:none!important}.rp-pg{transition:none}}
 .ambient .fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ambient .fxc[hidden]{display:none}
+:root[data-accent=vice] .ambient .fxc{filter:blur(1.2px)}
+:root[data-accent=vice]{--hero-a:.46}:root[data-accent=vice] .hero p,:root[data-accent=vice] .hero h1{text-shadow:0 1px 10px rgb(10 4 20/.75)}
 :root[data-accent=vice] .ambient .ln,:root[data-accent=bio] .ambient .ln,:root[data-accent=neo] .ambient .ln,:root[data-accent=legende] .ambient .ln{display:none}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(var(--bg-rgb)/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
@@ -722,7 +724,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="2 déc. 2026, 17 h 50";
+const VY_VER="2 déc. 2026, 18 h 05";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -1213,7 +1215,7 @@ flash(`${EX[id].n} ajouté${ADX.scope==="p"?` à chaque séance ${unesc(T[sid].n
 function unextra(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(w.d[dk]&&w.d[dk].includes(id))w.d[dk]=w.d[dk].filter(x=>x!==id);else if(w.p[sid])w.p[sid]=w.p[sid].filter(x=>x!==id);w._t=Date.now();save();render();flash(`${EX[id].n} retiré de la séance`)}
 // ===== Couleur d'accent : choisie dans le Profil, enregistrée avec le compte =====
 const ACCENTS=[["orange","Orange","#FF7900"],["rose","Rose","#FF5FA8"],["violet","Violet","#A78BFA"],["bleu","Bleu","#38BDF8"]];
-const AMBS=[["vice","Néon Vice","Coucher de soleil à Miami",["#FF3EA5","#FF8A3D","#2DE2E6"],"#160B24"],["bio","Bioluminescence","Forêt de nuit qui brille",["#22D3EE","#8B5CF6","#E879F9"],"#04141B"],["neo","Néo-Tokyo","Ville futuriste et néons",["#F2E52B","#FF2A6D","#05D9E8"],"#0B0A12"],["legende","Légende","Aventure, forêt et or ancien",["#E9C46A","#52B788","#2A6F97"],"#0C1510"]];
+const AMBS=[["vice","Néon Vice","Soleil rétro et grille néon",["#FF3EA5","#FF8A3D","#2DE2E6"],"#160B24"],["bio","Bioluminescence","Forêt de nuit qui brille",["#22D3EE","#8B5CF6","#E879F9"],"#04141B"],["neo","Néo-Tokyo","Ville futuriste et néons",["#F2E52B","#FF2A6D","#05D9E8"],"#0B0A12"],["legende","Légende","Aventure, forêt et or ancien",["#E9C46A","#52B788","#2A6F97"],"#0C1510"]];
 const accentOf=()=>{const c=S.profile&&S.profile.couleur;return ACCENTS.some(x=>x[0]===c)||AMBS.some(x=>x[0]===c)?c:"orange"};
 function applyAccent(){const c=accentOf(),r=document.documentElement;if(c==="orange"){if(r.dataset.accent)delete r.dataset.accent}else if(r.dataset.accent!==c)r.dataset.accent=c;try{localStorage.setItem("vy-couleur",c)}catch(e){}const A=AMBS.find(x=>x[0]===c),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",A?A[4]:"#0B0B0D")}
 function couleurCard(){const c=accentOf();return `<section class="card" id="couleurCard"><h3>Couleur et ambiance</h3><p class="s mut">Une couleur change les boutons et les repères. Une ambiance change aussi le fond et la lumière qui bouge. Le logo et l’icône restent orange.</p>
@@ -1279,41 +1281,53 @@ return `<section class="card" id="chronoCard"><h3>Minuteur de repos</h3><p class
 ${push?`<div class="toggle"><span>Alerte quand tu es sur une autre appli</span><button class="sw" data-act="rap-rep" aria-pressed="${c.rep!==false}" aria-label="Alerte de fin de repos quand tu es sur une autre appli"></button></div>`:`<p class="note">Pour être prévenu à la fin du repos quand tu es sur Instagram, Spotify ou tes messages, active les notifications dans « Rappels de séance ».</p>`}</section>`}
 // ===== Décors animés des ambiances : un canvas derrière le contenu, 30 images/s, en pause quand l'appli est cachée =====
 const FX={cv:null,ctx:null,w:0,h:0,dpr:1,kind:"",ps:[],sp:[],t:0,raf:0,last:0,glitch:0,next:3,spr:{}};
-const FX_N={vice:18,bio:34,neo:44,legende:16};
+const FX_N={vice:1,bio:34,neo:44,legende:16};
 const frnd=(a,b)=>a+Math.random()*(b-a),fpick=a=>a[Math.floor(Math.random()*a.length)];
 function fxKind(){if(S.settings&&S.settings.fx===false)return "";try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return ""}catch(e){}const c=accentOf();return FX_N[c]?c:""}
 function fxInit(){const a=$(".ambient");if(!a)return false;if(!FX.cv){FX.cv=document.createElement("canvas");FX.cv.className="fxc";FX.cv.setAttribute("aria-hidden","true");a.appendChild(FX.cv);FX.ctx=FX.cv.getContext("2d");addEventListener("resize",fxSize);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")fxStart()})}fxSize();return true}
 function fxSize(){if(!FX.cv)return;FX.dpr=Math.min(2,window.devicePixelRatio||1);FX.w=innerWidth;FX.h=innerHeight;FX.cv.width=Math.round(FX.w*FX.dpr);FX.cv.height=Math.round(FX.h*FX.dpr);FX.ctx.setTransform(FX.dpr,0,0,FX.dpr,0,0)}
 // halo lumineux pré-dessiné (bien moins coûteux qu'un flou à chaque image)
 function fxGlow(col,r){const k=col+r;if(FX.spr[k])return FX.spr[k];const c=document.createElement("canvas"),s=r*2;c.width=c.height=s;const g=c.getContext("2d"),gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,col);gr.addColorStop(.25,col+"AA");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,s,s);return FX.spr[k]=c}
-// billet stylisé (pas une vraie coupure)
-function fxBill(col){const k="bill"+col;if(FX.spr[k])return FX.spr[k];const c=document.createElement("canvas");c.width=88;c.height=44;const g=c.getContext("2d");g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(2,2,84,40,6):g.rect(2,2,84,40);g.fill();g.strokeStyle="rgba(0,0,0,.28)";g.lineWidth=2;g.strokeRect(9,8,70,28);g.beginPath();g.arc(44,22,10,0,7);g.stroke();g.fillStyle="rgba(0,0,0,.35)";g.font="bold 15px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("$",44,23);g.fillRect(14,13,12,3);g.fillRect(62,28,12,3);return FX.spr[k]=c}
-// version floue d'un billet : filtre du canvas s'il existe, sinon superposition décalée (même rendu, calculé une seule fois)
-// le navigateur sait-il vraiment flouter ? on le vérifie sur un petit dessin (sur iPhone, la propriété peut exister sans effet)
-let __fxBlurOK=null;function fxCanBlur(){if(__fxBlurOK!==null)return __fxBlurOK;try{const c=document.createElement("canvas");c.width=c.height=20;const g=c.getContext("2d");g.filter="blur(3px)";g.fillStyle="#fff";g.fillRect(8,8,4,4);__fxBlurOK=g.getImageData(3,10,1,1).data[3]>0}catch(e){__fxBlurOK=false}return __fxBlurOK}
-function fxBlur(src,r){const p=Math.ceil(r*2.4),c=document.createElement("canvas");c.width=src.width+p*2;c.height=src.height+p*2;const g=c.getContext("2d");
-if(fxCanBlur()&&!window.__fxNoFilter){g.filter="blur("+r+"px)";g.drawImage(src,p,p);return c}// repli : on réduit fortement l'image puis on l'agrandit (le lissage fait le flou), et on adoucit par quelques copies décalées
-const f=Math.max(.06,1/(r*1.3)),sm=document.createElement("canvas");sm.width=Math.max(2,Math.ceil(c.width*f));sm.height=Math.max(2,Math.ceil(c.height*f));const s=sm.getContext("2d");s.imageSmoothingEnabled=true;s.imageSmoothingQuality="high";s.drawImage(src,p*f,p*f,src.width*f,src.height*f);
-const m=document.createElement("canvas");m.width=c.width;m.height=c.height;const mg=m.getContext("2d");mg.imageSmoothingEnabled=true;mg.imageSmoothingQuality="high";mg.drawImage(sm,0,0,m.width,m.height);
-const pts=[[0,0]];for(let a=0;a<8;a++)pts.push([Math.cos(a*.785)*r*.45,Math.sin(a*.785)*r*.45]);g.globalAlpha=1.6/pts.length;pts.forEach(([x,y])=>g.drawImage(m,x,y));return c}
-function fxBillZ(col,z){const k="billz"+z+col;return FX.spr[k]||(FX.spr[k]=fxBlur(fxBill(col),[6,4,11][z]))}
 function fxNew(k,init){const W=FX.w,H=FX.h;
-if(k==="vice"){const r=Math.random(),z=r<.5?0:r<.8?1:2;return{x:frnd(0,W),y:init?frnd(-H*.2,H):frnd(-160,-50),vy:frnd(35,75)*[.55,1,1.5][z],vx:frnd(-12,12),rot:frnd(0,6.28),vr:frnd(-1.2,1.2)*[.7,1,1.3][z],ph:frnd(0,6.28),fs:frnd(1.6,3.4),z,s:[frnd(.24,.36),frnd(.5,.78),frnd(1.05,1.5)][z],col:fpick(["#8CFFC1","#8CFFC1","#FF8CC8","#FFD27A"])}}
 if(k==="legende")return{x:frnd(0,W),y:frnd(0,H),a:frnd(0,6.28),sp:frnd(22,42),ph:frnd(0,6.28),r:frnd(2,3.4),col:fpick(["#F6D77A","#F6D77A","#9BE7B4","#FFF3C4"]),em:0};
 if(k==="bio")return{x:frnd(0,W),y:init?frnd(0,H):H+frnd(10,60),vy:-frnd(10,26),amp:frnd(6,22),ph:frnd(0,6.28),r:Math.random()<.15?frnd(8,13):frnd(1.4,3.6),col:fpick(["#5EEBFF","#5EEBFF","#A78BFA","#F0ABFC"])};
 return{x:frnd(-40,W+40),y:init?frnd(-H,H):frnd(-H*.6,-20),vy:frnd(420,760),len:frnd(18,58),col:fpick(["#05D9E8","#05D9E8","#FF2A6D","#F2E52B"]),a:frnd(.32,.72)}}
-function fxSync(){const k=fxKind();if(k===FX.kind){if(k)fxStart();return}FX.kind=k;FX.ps=[];FX.sp=[];FX.bk=null;if(!k){if(FX.raf)cancelAnimationFrame(FX.raf);FX.raf=0;if(FX.cv){FX.ctx.clearRect(0,0,FX.w,FX.h);FX.cv.hidden=true}return}
-if(!fxInit())return;FX.cv.hidden=false;for(let i=0;i<FX_N[k];i++)FX.ps.push(fxNew(k,true));fxStart()}
+// Néon Vice : décor synthwave (soleil rétro rayé, montagnes, grille néon qui défile, étoiles)
+function fxSynth(c,W,H,t,dt,hx){const hz=Math.round(H*.42),R=Math.min(W*.34,170),cx=W/2,cy=hz-R*.32;
+if(!FX.st){FX.st=Array.from({length:46},()=>({x:frnd(0,W),y:frnd(0,hz*.85),r:frnd(.6,1.6),ph:frnd(0,6.28),col:fpick(["#FFFFFF","#FFFFFF","#9DF6FF","#FFB3DD"])}));
+ const mk=(side)=>{const pts=[];let x=side<0?-20:W+20;const end=side<0?cx-R*.55:cx+R*.55;const n=7;for(let i=0;i<=n;i++){const xx=x+(end-x)*i/n;pts.push([xx,hz-(i%2?frnd(.05,.11):frnd(.015,.04))*H*(1-i/n*.55)])}pts.push([end,hz]);return pts};FX.mt=[mk(-1),mk(1)];FX.gp=0}
+FX.boost=Math.max(0,(FX.boost||0)-dt*.9);FX.flash=Math.max(0,(FX.flash||0)-dt*1.4);FX.gp=(FX.gp+dt*(.55+hx*.9+FX.boost))%1;
+// étoiles
+for(const s of FX.st){c.globalAlpha=.35+.55*(.5+.5*Math.sin(t*2+s.ph));c.fillStyle=s.col;c.fillRect(s.x,s.y,s.r,s.r)}
+// étoiles filantes de fin de séance
+for(let i=FX.sh.length-1;i>=0;i--){const s=FX.sh[i];s.x+=s.v*dt;s.y+=s.v*.32*dt;s.l-=dt*.9;if(s.l<=0){FX.sh.splice(i,1);continue}const g=c.createLinearGradient(s.x-90,s.y-29,s.x,s.y);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(255,255,255,.9)");c.globalAlpha=s.l;c.strokeStyle=g;c.lineWidth=2;c.beginPath();c.moveTo(s.x-90,s.y-29);c.lineTo(s.x,s.y);c.stroke()}
+// halo du soleil
+c.globalAlpha=.3+hx*.2+FX.flash*.3;const G=Math.round(R*1.9);c.drawImage(fxGlow("#FF3EA5",G),cx-G,cy-G);
+// soleil rayé (dessiné à part puis posé au-dessus de l'horizon)
+const S=FX.sun||(FX.sun=document.createElement("canvas")),D=Math.ceil(R*2);if(S.width!==D){S.width=S.height=D}const g=S.getContext("2d");g.clearRect(0,0,D,D);g.globalCompositeOperation="source-over";
+const gr=g.createLinearGradient(0,0,0,D);gr.addColorStop(0,"#FFE27A");gr.addColorStop(.45,"#FF8A3D");gr.addColorStop(1,"#FF2E93");g.fillStyle=gr;g.beginPath();g.arc(R,R,R,0,7);g.fill();
+g.globalCompositeOperation="destination-out";for(let k=0;k<9;k++){const f=(k+((t*.35)%1))/9;const y=R*.12+f*R*1.9;if(y<R*.9)continue;g.fillRect(0,y,D,1.5+((y-R*.9)/(R*1.1))*9)}g.globalCompositeOperation="source-over";
+c.save();c.beginPath();c.rect(0,0,W,hz);c.clip();c.globalAlpha=.62+FX.flash*.25;c.drawImage(S,cx-R,cy-R);
+// montagnes en silhouette devant le soleil
+for(const m of FX.mt){c.globalAlpha=1;c.fillStyle="#1B0B30";c.beginPath();c.moveTo(m[0][0],hz);m.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill();c.globalAlpha=.55;c.strokeStyle="#FF3EA5";c.lineWidth=1.2;c.beginPath();m.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+c.restore();
+// sol et horizon
+const fl=c.createLinearGradient(0,hz,0,H);fl.addColorStop(0,"rgba(42,12,64,.95)");fl.addColorStop(1,"rgba(14,6,26,.95)");c.globalAlpha=1;c.fillStyle=fl;c.fillRect(0,hz,W,H-hz);
+c.globalAlpha=.85+FX.flash*.15;const hzg=c.createLinearGradient(0,hz-6,0,hz+6);hzg.addColorStop(0,"rgba(255,62,165,0)");hzg.addColorStop(.5,"rgba(255,140,200,1)");hzg.addColorStop(1,"rgba(255,62,165,0)");c.fillStyle=hzg;c.fillRect(0,hz-6,W,12);
+// grille en perspective : lignes de fuite fixes, lignes horizontales qui avancent
+const lw=1+FX.flash*.8;c.lineWidth=lw;c.strokeStyle="#FF3EA5";
+for(let i=-14;i<=14;i++){c.globalAlpha=.42+FX.flash*.35;c.beginPath();c.moveTo(cx+i*W*.018,hz);c.lineTo(cx+i*W*.2,H+20);c.stroke()}
+c.strokeStyle="#2DE2E6";for(let k=0;k<18;k++){const z=k+1-FX.gp,y=hz+(H-hz)*1.15/z;if(y>H+4||z<=.15)continue;c.globalAlpha=Math.min(1,(.15+.75*(1-1/(z*.7+1)))*(1.1-k/18))*(.7+FX.flash*.6);c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+c.globalAlpha=1}
+function fxSync(){const k=fxKind();if(k===FX.kind){if(k)fxStart();return}FX.kind=k;FX.ps=[];FX.sp=[];FX.st=null;FX.sh=[];FX.boost=0;FX.flash=0;if(!k){if(FX.raf)cancelAnimationFrame(FX.raf);FX.raf=0;if(FX.cv){FX.ctx.clearRect(0,0,FX.w,FX.h);FX.cv.hidden=true}return}
+if(!fxInit())return;FX.cv.hidden=false;if(k!=="vice")for(let i=0;i<FX_N[k];i++)FX.ps.push(fxNew(k,true));fxStart()}
 function fxStart(){if(!FX.kind||FX.raf||document.visibilityState==="hidden")return;FX.last=performance.now();FX.raf=requestAnimationFrame(fxLoop)}
 // petite récompense : une série validée (n petit) ou la séance finie (n grand)
-function fxBurst(n){const k=FX.kind;if(!k)return;if(k==="neo"){FX.glitch=n>10?.6:.22}for(let i=0;i<n;i++){const p=fxNew(k,false);p.tmp=1;if(k==="legende"){p.x=frnd(FX.w*.2,FX.w*.8);p.y=FX.h*frnd(.55,.9);p.sp=frnd(60,110);p.a=frnd(3.6,5.8);p.life=frnd(2.5,4)}if(k==="bio"){p.vy*=2.2;p.y=FX.h+frnd(0,80)}if(k==="vice"){p.vy*=1.6;p.y=frnd(-260,-30)}FX.ps.push(p)}}
+function fxBurst(n){const k=FX.kind;if(!k)return;if(k==="vice"){FX.boost=(FX.boost||0)+(n>10?2.6:.7);FX.flash=n>10?1:.55;if(n>10)for(let i=0;i<4;i++)FX.sh.push({x:frnd(-.1,.7)*FX.w,y:frnd(.02,.3)*FX.h,v:frnd(380,560),l:1});return}if(k==="neo"){FX.glitch=n>10?.6:.22}for(let i=0;i<n;i++){const p=fxNew(k,false);p.tmp=1;if(k==="legende"){p.x=frnd(FX.w*.2,FX.w*.8);p.y=FX.h*frnd(.55,.9);p.sp=frnd(60,110);p.a=frnd(3.6,5.8);p.life=frnd(2.5,4)}if(k==="bio"){p.vy*=2.2;p.y=FX.h+frnd(0,80)}FX.ps.push(p)}}
 function fxLoop(now){FX.raf=0;if(!FX.kind||document.visibilityState==="hidden")return;FX.raf=requestAnimationFrame(fxLoop);if(now-FX.last<31)return;const dt=Math.min(.05,(now-FX.last)/1000);FX.last=now;FX.t+=dt;
 const c=FX.ctx,W=FX.w,H=FX.h,k=FX.kind,hx=Math.max(0,__heat),t=FX.t;c.clearRect(0,0,W,H);
 for(let i=FX.ps.length-1;i>=0;i--){const p=FX.ps[i];
-if(k==="vice"){p.y+=p.vy*dt*(1+hx*.5);p.x+=p.vx*dt+Math.sin(t*1.3+p.ph)*20*dt;p.ph+=p.fs*dt;p.rot+=p.vr*dt;
- if(p.y>H+110){if(p.tmp){FX.ps.splice(i,1);continue}Object.assign(p,fxNew(k,false))}
- continue}
-else if(k==="legende"){p.a+=(Math.sin(t*.8+p.ph)*1.1+frnd(-.6,.6))*dt;p.x+=Math.cos(p.a)*p.sp*dt;p.y+=Math.sin(p.a)*p.sp*dt;
+if(k==="legende"){p.a+=(Math.sin(t*.8+p.ph)*1.1+frnd(-.6,.6))*dt;p.x+=Math.cos(p.a)*p.sp*dt;p.y+=Math.sin(p.a)*p.sp*dt;
  if(p.tmp){p.life-=dt;p.sp*=.985;if(p.life<=0){FX.ps.splice(i,1);continue}}
  if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y<-20)p.y=H+20;if(p.y>H+20)p.y=-20;
  const tw=.55+.45*Math.sin(t*3.2+p.ph*2);p.em+=dt;if(p.em>.07&&FX.sp.length<140){p.em=0;FX.sp.push({x:p.x,y:p.y,vx:frnd(-8,8),vy:frnd(6,18),l:1,col:p.col})}
@@ -1323,10 +1337,7 @@ else if(k==="bio"){p.y+=p.vy*dt*(1+hx*.6);const x=p.x+Math.sin(t*.9+p.ph)*p.amp;
  const pu=.5+.5*Math.sin(t*1.7+p.ph),big=p.r>7,R=big?p.r*2.2:p.r*6;c.globalAlpha=Math.min(1,(big?.2:.45+.45*pu)*(1+hx*.5));c.drawImage(fxGlow(p.col,Math.round(R)),x-R,p.y-R)}
 else{p.y+=p.vy*dt*(1+hx*.4);p.x-=40*dt;if(p.y-p.len>H){if(p.tmp){FX.ps.splice(i,1);continue}Object.assign(p,fxNew(k,false))}
  c.globalAlpha=Math.min(1,p.a*(1+hx*.5));c.strokeStyle=p.col;c.lineWidth=1.7;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+p.len*.07,p.y-p.len);c.stroke()}}
-// Néon Vice : profondeur de champ (lumières floues au fond, billets lointains flous, billets proches très flous)
-if(k==="vice"){if(!FX.bk)FX.bk=Array.from({length:7},()=>({x:frnd(0,W),y:frnd(0,H),r:frnd(34,74),col:fpick(["#FF3EA5","#2DE2E6","#FF8A3D"]),vx:frnd(-6,6),vy:frnd(-4,4),ph:frnd(0,6.28)}));
- FX.bk.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<-80)b.x=W+80;if(b.x>W+80)b.x=-80;if(b.y<-80)b.y=H+80;if(b.y>H+80)b.y=-80;c.globalAlpha=.16+.08*Math.sin(t*.7+b.ph)+hx*.08;const R=Math.round(b.r);c.drawImage(fxGlow(b.col,R),b.x-R,b.y-R)});
- for(let z=0;z<3;z++)for(const p of FX.ps){if(p.z!==z)continue;const sp=fxBillZ(p.col,z),hw=sp.width/2,hh=sp.height/2;c.save();c.globalAlpha=Math.min(1,[.42,.55,.45][z]+hx*.2);c.translate(p.x,p.y);c.rotate(p.rot);c.scale(p.s*Math.cos(p.ph),p.s);c.drawImage(sp,-hw,-hh);c.restore()}}
+if(k==="vice")fxSynth(c,W,H,t,dt,hx);
 // étincelles des fées
 if(k==="legende")for(let i=FX.sp.length-1;i>=0;i--){const s=FX.sp[i];s.l-=dt*1.1;if(s.l<=0){FX.sp.splice(i,1);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;c.globalAlpha=s.l*.9;c.drawImage(fxGlow(s.col,8),s.x-8,s.y-8)}
 // parasites d'écran à Néo-Tokyo
