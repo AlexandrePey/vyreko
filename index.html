@@ -318,6 +318,16 @@ html[data-fx=vitesse] .hero .streaks i:nth-child(odd){animation-duration:2.3s!im
 @keyframes streakv{0%{opacity:0;transform:rotate(-58deg) translateX(-160px)}12%{opacity:.95}70%{opacity:.5}100%{opacity:0;transform:rotate(-58deg) translateX(260px)}}
 html[data-fx=vitesse] .hero .word{top:auto;bottom:-34px;-webkit-text-stroke:1.3px rgb(var(--accent-rgb)/calc(.22 + var(--heat,0) * .25))}
 @media (prefers-reduced-motion:reduce){.hero .hau i,html[data-fx=vitesse] .hero .streaks i{animation:none!important}}
+.restbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;background:rgb(21 21 24/.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(var(--accent-rgb)/.45);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.45)}
+.restbar[hidden]{display:none}.rb-prog{height:3px;background:rgb(255 255 255/.08)}.rb-prog i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
+.rb-main{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}.rb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rb-t{font:700 21px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}.rb-s{font-size:var(--fs-xs);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-b{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:600 14px var(--font-ui);cursor:pointer}.rb-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.restbar.end{border-color:var(--accent);animation:rbend 1s ease-out}.restbar.end .rb-t{color:var(--accent-2)}.restbar.end .rb-b{display:none}
+@keyframes rbend{0%{box-shadow:0 0 0 0 rgb(var(--accent-rgb)/.7)}100%{box-shadow:0 0 0 20px rgb(var(--accent-rgb)/0)}}
+body.has-rest #app{padding-bottom:96px}
+@media (min-width:1024px){.restbar{left:auto;right:28px;bottom:28px;width:440px}}
+@media (prefers-reduced-motion:reduce){.restbar.end{animation:none}.rb-prog i{transition:none}}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(11 11 13/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -695,7 +705,7 @@ function setPtab(t,focus){if(!PTABS.some(x=>x[0]===t))return;view.ptab=t;documen
 document.querySelectorAll(".pp").forEach(x=>x.hidden=x.dataset.ptab!==t);const f=$("#pf");if(f)f.hidden=t==="reg";const a=$("#pt-anchor");if(a){const y=a.getBoundingClientRect().top;if(y<0)window.scrollBy(0,y)}ptStuck()}
 function ptStuck(){const a=$("#pt-anchor"),w=$(".ptabs-w");if(a&&w)w.classList.toggle("stuck",a.getBoundingClientRect().top<1)}
 window.addEventListener("scroll",ptStuck,{passive:true});
-function rProf(){const t=ptabOf(),f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+ptabBar(t)+f.slice(fi)+`<div class="pp pp-reg" role="tabpanel" id="pp-reg" aria-labelledby="pt-reg" data-ptab="reg"${t==="reg"?"":" hidden"}>`+accountCard()+rappelCard()+musicCard()+couleurCard()+`<section class="card" ><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>`+installCard()+inviteCard()+`<section class="card"><h3>Tes données</h3><p class="s mut">Elles restent dans ce navigateur, sur cet appareil. Fais une sauvegarde avant de changer de téléphone.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copier une sauvegarde</button><button class="btn" data-act="restore">Restaurer</button>${ACC.user?"":`<button class="btn" data-act="reset" style="color:var(--danger)">Tout effacer</button>`}</div><div id="dz"></div></section></div>`}
+function rProf(){const t=ptabOf(),f=formHTML("full"),fi=f.indexOf("<form");return f.slice(0,fi)+ptabBar(t)+f.slice(fi)+`<div class="pp pp-reg" role="tabpanel" id="pp-reg" aria-labelledby="pt-reg" data-ptab="reg"${t==="reg"?"":" hidden"}>`+accountCard()+rappelCard()+chronoCard()+musicCard()+couleurCard()+`<section class="card" ><h3>Ouverture de l’appli</h3><div class="toggle"><span>Intro animée au lancement</span><button class="sw" data-act="setg" data-k="intro" aria-pressed="${S.settings.intro}" aria-label="Intro animée au lancement"></button></div><div class="toggle"><span>Musique de l’intro</span><button class="sw" data-act="setg" data-k="son" aria-pressed="${S.settings.son}" aria-label="Musique de l’intro"></button></div><button class="btn" data-act="replay" style="margin-top:8px">Revoir l’intro</button></section>`+installCard()+inviteCard()+`<section class="card"><h3>Tes données</h3><p class="s mut">Elles restent dans ce navigateur, sur cet appareil. Fais une sauvegarde avant de changer de téléphone.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copy">Copier une sauvegarde</button><button class="btn" data-act="restore">Restaurer</button>${ACC.user?"":`<button class="btn" data-act="reset" style="color:var(--danger)">Tout effacer</button>`}</div><div id="dz"></div></section></div>`}
 function flash(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(flash.h);flash.h=setTimeout(()=>el.classList.remove("on"),3200)}
 function installCard(){return `<section class="card"><h3>Appli Windows</h3><div class="inst-av"><p class="s mut">Installe VYREKO sur cet ordinateur : sa propre fenêtre, son icône, sans passer par Claude.</p><button class="btn pri" data-act="install">Installer l’appli</button></div><p class="s mut inst-done">VYREKO est installée sur cet ordinateur.</p><div class="inst-un"><p class="s mut">Installe VYREKO pour l’ouvrir comme une vraie appli, avec son icône.</p><button class="btn" data-act="howto">Comment l’installer</button></div></section>`}
 function iconData(){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(im,0,0,256,256);res(c.toDataURL("image/png"))}catch(e){rej(e)}};im.onerror=rej;im.src="brand/vyreko-icone-512.png"})}
@@ -1037,7 +1047,7 @@ function setSug(lg,j,pv,pk,inc){const up=x=>inc&&num(x)>0?String(num(x)+inc):x;i
 // Tractions : au poids du corps, pas de charge à noter (sauf tractions lestées d'un programme importé)
 function isBW(id,home){const e=EX[id];if(!e)return false;if(id==="tractions"||id==="tractass")return true;if(home&&!e.c){const v=hv(id);return !!(v&&/traction/i.test(v.n))}if(e.c)return /tractions?|pull ?-?ups?|chin ?-?ups?/i.test(e.n)&&!/lest|weighted|charg/i.test(e.n);return false}
 function setRows(id,ds,lg,pv,nm,bw){const done=lg.done||0,inc=pv&&pv.feel==="facile"?(["squat","presse"].includes(EX[id].ref||id)?5:2.5):0;return `<div class="srows" role="group" aria-label="Séries de ${nm}">${Array.from({length:ds.ser},(_,j)=>{const v=bw?"":setVal(lg,j),sg=v||bw?"":setSug(lg,j,pv,ds.kg,inc);
-return `<div class="srow${j<done?" done":""}"><span class="sn">Série ${j+1}</span>${bw?`<span class="skg bw">Poids du corps</span>`:`<button class="skg${v?" on":""}" data-act="skg" data-id="${id}" data-n="${j+1}" data-sug="${esc(sg)}" aria-label="Charge de la série ${j+1} : ${v?esc(kgs(num(v)))+" kg":"à noter"}">${v?esc(kgs(num(v)))+" kg":`<span class="mut">${sg?esc(kgs(num(sg)))+" kg":"kg"}</span>`}</button>`}<button class="schk" data-act="set" data-id="${id}" data-n="${j+1}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${IC_CHK}</button></div>`}).join("")}</div>`}
+return `<div class="srow${j<done?" done":""}"><span class="sn">Série ${j+1}</span>${bw?`<span class="skg bw">Poids du corps</span>`:`<button class="skg${v?" on":""}" data-act="skg" data-id="${id}" data-n="${j+1}" data-sug="${esc(sg)}" aria-label="Charge de la série ${j+1} : ${v?esc(kgs(num(v)))+" kg":"à noter"}">${v?esc(kgs(num(v)))+" kg":`<span class="mut">${sg?esc(kgs(num(sg)))+" kg":"kg"}</span>`}</button>`}<button class="schk" data-act="set" data-id="${id}" data-n="${j+1}" data-rest="${ds.rest||0}" data-ser="${ds.ser}" data-nm="${esc(nm)}" aria-pressed="${j<done}" aria-label="Série ${j+1} faite">${IC_CHK}</button></div>`}).join("")}</div>`}
 function setMig(lg){if(!lg.sk){const n=Math.max(lg.done||0,lg.kg?1:0);lg.sk=Array.from({length:n},()=>lg.kg||"")}return lg.sk}
 function setTop(id,lg){const t=Math.max(0,...lg.sk.map(num).filter(x=>x>0));lg.kg=t?String(t):"";histSet(id,{kg:lg.kg||undefined,s:lg.sk.slice(),feel:lg.feel})}
 // ===== Rappels de séance (notifications Web Push, envoyées par Supabase) =====
@@ -1046,14 +1056,14 @@ const unesc=t=>String(t??"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/
 const PUSH_OK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const TZ=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris"}catch(e){return "Europe/Paris"}};
 const ymd=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
-function rapCfg(){let c={};try{c=JSON.parse(localStorage.getItem("vy-rappel"))||{}}catch(e){}return Object.assign({on:false,min:1080,ton:"coach"},c)}
+function rapCfg(){let c={};try{c=JSON.parse(localStorage.getItem("vy-rappel"))||{}}catch(e){}return Object.assign({on:false,min:1080,ton:"coach",rem:true,rep:true},c)}
 function rapSave(c){try{localStorage.setItem("vy-rappel",JSON.stringify(c))}catch(e){}}
 function sessMins(sid,dk){return Math.round(session(sid,dk).list.reduce((a,id,i)=>{const ds=dose(id,i,isHome(id),sid);return a+ds.ser*(40+ds.rest)},0)/60)+8}
 function rapTip(list,pote){for(const id of list){const H=S.hist[id];if(!H||!H.length||!loaded(id,isHome(id)))continue;const h=H[H.length-1],kg=num(h.kg);if(!(kg>0))continue;const nm=unesc(EX[id].n),inc=["squat","presse"].includes(EX[id].ref||id)?5:2.5;
 if(h.feel==="facile")return pote?`${nm} : on tente ${kgs(kg+inc)} kg ?`:`${nm} : vise ${kgs(kg+inc)} kg.`;if(h.feel==="dur")return pote?`${nm} : on reste à ${kgs(kg)} kg, propre.`:`${nm} : reste à ${kgs(kg)} kg.`;return pote?`${nm} : ${kgs(kg)} kg, et une rép de plus.`:`${nm} : ${kgs(kg)} kg, une répétition de plus.`}
 const f=list[0];return f?(pote?`On attaque par ${unesc(EX[f].n).toLowerCase()}.`:`Premier exercice : ${unesc(EX[f].n).toLowerCase()}.`):""}
 function rapMsgs(c){c=c||rapCfg();const pote=c.ton==="pote",out=[];
-for(let k=0;k<8;k++){const dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+k);const d=ymd(dt),wd=(dt.getDay()+6)%7,sid=S.profile?plan()[wd]:null;
+for(let k=0;k<(c.rem===false?0:8);k++){const dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+k);const d=ymd(dt),wd=(dt.getDay()+6)%7,sid=S.profile?plan()[wd]:null;
 if(sid&&T[sid]){const nm=unesc(T[sid].n),ss=session(sid,d),n=ss.list.length,tip=rapTip(ss.list,pote);out.push({d,m:c.min,t:pote?`C’est jour de ${nm} 💪`:`Séance du jour : ${nm}`,b:`${n} exercice${n>1?"s":""}, environ ${sessMins(sid,d)} min.${tip?" "+tip:""}`,u:"#aujourdhui"})}
 if(wd===6)out.push({d,m:c.min===510?540:510,t:pote?"C’est l’heure de la pesée !":"Pesée de la semaine",b:pote?"À jeun, avant le p’tit déj : 30 secondes et tes calories suivent.":"Le matin à jeun : note ton poids, tes calories s’ajustent.",u:"#aujourdhui"})}
 if(c.test&&c.test.until>Date.now())out.push({d:c.test.d,m:c.test.m,t:"Test VYREKO",b:"Les rappels marchent. Le prochain arrivera avant ta séance.",u:"#profil"});
@@ -1080,7 +1090,7 @@ else if(!PUSH_OK())b=ios?`<p class="s mut">Sur iPhone, les rappels ne marchent q
 else{const H=[];for(let m=360;m<=1320;m+=30)H.push([m,`${Math.floor(m/60)} h ${m%60?"30":"00"}`]);const ex=rapExample(c);
 b=`<p class="s mut">Un rappel les jours de séance, avec ta séance et la charge à viser, plus la pesée le dimanche matin. Rien les autres jours.</p>
 <div class="grid2"><div><label for="rap-min">Heure du rappel</label><select id="rap-min">${opt(H,c.min)}</select></div><div><label for="rap-ton">Ton des messages</label><select id="rap-ton">${opt([["coach","Coach"],["pote","Pote"]],c.ton)}</select></div></div>
-<p class="note rap-ex" id="rap-ex">${ex}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${c.on?`<button class="btn" data-act="rap-test">M’envoyer un test</button><button class="link" data-act="rap-off" style="color:var(--text-2)">Désactiver</button>`:`<button class="btn pri" data-act="rap-on">Activer les rappels</button>`}</div>
+${c.on?`<div class="toggle"><span>Rappel avant chaque séance</span><button class="sw" data-act="rap-rem" aria-pressed="${c.rem!==false}" aria-label="Rappel avant chaque séance"></button></div>`:""}<p class="note rap-ex" id="rap-ex">${ex}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${c.on?`<button class="btn" data-act="rap-test">M’envoyer un test</button><button class="link" data-act="rap-off" style="color:var(--text-2)">Désactiver</button>`:`<button class="btn pri" data-act="rap-on">Activer les rappels</button>`}</div>
 <p class="s" id="rap-st" role="status" style="margin:10px 0 0">${c.on?(c.err?"Pas encore enregistrés sur le serveur : ouvre l’appli avec une connexion.":"Activés sur cet appareil."):""}</p>`}
 return `<section class="card" id="rapCard"><h3>Rappels de séance</h3>${b}</section>`}
 // ===== Changer d'exercice : même muscles, autre machine =====
@@ -1197,6 +1207,36 @@ function mealFor(slot,c,dk,avoid){const L=mealList(slot,c);if(!L.length)return{a
 if(avoid){for(let t=0;t<n&&L[i].c===avoid;t++)i=(i+1)%n}let j=(i+Math.ceil(n/2))%n;for(let t=0;t<n&&n>2&&L[j].c===L[i].c&&L.some(x=>x.c!==L[i].c);t++)j=(j+1)%n;
 return{a:L[i],b:n>1&&j!==i?L[j]:null,n}}
 function mealNext(dk,slot){const m=mealPicks(),k=dk+":"+slot;m[k]=(m[k]||0)+1;const lim=Date.now()-15*864e5;Object.keys(m).forEach(x=>{if(Date.parse(x.split(":")[0])<lim)delete m[x]});try{localStorage.setItem("vy-repas",JSON.stringify(m))}catch(e){}}
+// ===== Minuteur de repos : démarre quand on coche une série ; le serveur envoie une notification si on est sur une autre appli =====
+const chronoOn=()=>S.settings.chrono!==false,chronoSon=()=>S.settings.chronoSon!==false;
+let __rt=0,__ac=null;
+function restGet(){try{return JSON.parse(localStorage.getItem("vy-repos"))||null}catch(e){return null}}
+function restSet(r){try{r?localStorage.setItem("vy-repos",JSON.stringify(r)):localStorage.removeItem("vy-repos")}catch(e){}}
+function restAudio(){try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}try{__ac=__ac||new(window.AudioContext||window.webkitAudioContext)();if(__ac.state==="suspended")__ac.resume()}catch(e){}}
+function restBeep(){if(chronoSon()&&__ac){try{const t=__ac.currentTime+.02;[[0,880],[.2,1175]].forEach(([d,f])=>{const o=__ac.createOscillator(),g=__ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.connect(g);g.connect(__ac.destination);o.start(t+d);o.stop(t+d+.25)})}catch(e){}}try{navigator.vibrate&&navigator.vibrate([160,90,160])}catch(e){}}
+async function restEndpoint(){if(window.__vyEP)return window.__vyEP;if(!ACC.user||!ACC.sb||!PUSH_OK())return null;const c=rapCfg();if(!c.on||c.rep===false)return null;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();return sub?sub.endpoint:null}catch(e){return null}}
+async function restServer(r){const ep=await restEndpoint();if(!ep)return;try{const{error}=await ACC.sb.from("repos").upsert({endpoint:ep,fin:new Date(r.fin).toISOString(),titre:"Repos terminé",corps:r.lab?`C’est reparti : ${r.lab}.`:"C’est reparti pour la série suivante.",created_at:new Date().toISOString()},{onConflict:"endpoint"});const x=restGet();if(x&&x.fin===r.fin){x.srv=!error;restSet(x)}}catch(e){}}
+async function restUnserver(){const ep=await restEndpoint();if(!ep)return;try{await ACC.sb.from("repos").delete().eq("endpoint",ep)}catch(e){}}
+function restAfterSet(btn,n){if(!btn||!chronoOn())return;if(!document.querySelector('.srows [data-act=set][aria-pressed="false"]'))return;const ser=+btn.dataset.ser||0,nm=btn.dataset.nm||"";restStart(+btn.dataset.rest,n<ser?`série ${n+1} de ${nm}`:"exercice suivant")}
+function restStart(sec,lab){if(!chronoOn()||!(sec>0))return;restAudio();const r={fin:Date.now()+sec*1000,tot:sec*1000,lab:lab||""};restSet(r);restServer(r);restTick()}
+function restAdd(s){const r=restGet();if(!r)return;r.fin+=s*1000;r.tot+=s*1000;r.cx=false;restSet(r);restServer(r);restTick()}
+function restSkip(){const r=restGet();restSet(null);if(r&&r.srv&&!r.cx)restUnserver();restHide()}
+function restBar(){let el=$("#restbar");if(!el){el=document.createElement("div");el.id="restbar";el.className="restbar";el.setAttribute("role","timer");el.setAttribute("aria-label","Minuteur de repos");el.hidden=true;el.innerHTML='<div class="rb-prog"><i></i></div><div class="rb-main"><div class="rb-txt"><b class="rb-t"></b><span class="rb-s"></span></div><button type="button" class="rb-b" data-act="rest-add">+15 s</button><button type="button" class="rb-b" data-act="rest-skip">Passer</button></div>';document.body.appendChild(el)}return el}
+function restHide(){const el=$("#restbar");if(el){el.hidden=true;el.classList.remove("end")}document.body.classList.remove("has-rest");clearInterval(__rt);__rt=0}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function restTick(){const r=restGet();if(!r){restHide();return}const el=restBar(),left=r.fin-Date.now(),vis=document.visibilityState==="visible";el.hidden=false;document.body.classList.add("has-rest");
+if(left<=0){clearInterval(__rt);__rt=0;if(left<-15000){restSet(null);restHide();return}if(!r.done){r.done=1;restSet(r);if(vis&&left>-2500)restBeep()}
+el.classList.add("end");el.querySelector(".rb-t").textContent="C’est reparti !";el.querySelector(".rb-s").textContent=r.lab?r.lab.charAt(0).toUpperCase()+r.lab.slice(1):"Série suivante";el.querySelector(".rb-prog i").style.transform="scaleX(1)";
+setTimeout(()=>{const x=restGet();if(x&&x.fin===r.fin){restSet(null);restHide()}},4000);return}
+if(vis&&r.srv&&!r.cx&&left<=4000){r.cx=true;restSet(r);restUnserver()}
+el.classList.remove("end");el.querySelector(".rb-t").textContent="Repos "+mmss(left);el.querySelector(".rb-s").textContent=r.lab?"Puis : "+r.lab:"";el.querySelector(".rb-prog i").style.transform=`scaleX(${Math.min(1,Math.max(0,1-left/r.tot)).toFixed(4)})`;
+if(!__rt)__rt=setInterval(restTick,250)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")restTick()});
+function chronoCard(){const c=rapCfg(),push=ACC.on&&RAP_ON&&ACC.user&&PUSH_OK()&&c.on;
+return `<section class="card" id="chronoCard"><h3>Minuteur de repos</h3><p class="s mut">Quand tu coches une série, le repos prévu démarre tout seul en bas de l’écran.</p>
+<div class="toggle"><span>Minuteur</span><button class="sw" data-act="chrono-tg" data-k="chrono" aria-pressed="${chronoOn()}" aria-label="Minuteur de repos"></button></div>
+<div class="toggle"><span>Son à la fin</span><button class="sw" data-act="chrono-tg" data-k="chronoSon" aria-pressed="${chronoSon()}" aria-label="Son à la fin du repos"></button></div>
+${push?`<div class="toggle"><span>Alerte quand tu es sur une autre appli</span><button class="sw" data-act="rap-rep" aria-pressed="${c.rep!==false}" aria-label="Alerte de fin de repos quand tu es sur une autre appli"></button></div>`:`<p class="note">Pour être prévenu à la fin du repos quand tu es sur Instagram, Spotify ou tes messages, active les notifications dans « Rappels de séance ».</p>`}</section>`}
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";applyAccent();
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -1208,7 +1248,7 @@ out=r[0]();cur=r[1]}
 m.innerHTML=nb(out);
 document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 document.body.classList.toggle("nonav",nav.hidden);const su=$("#sideUser");if(su&&S.profile)su.innerHTML=`<b>${esc(S.profile.prenom)||"Toi"}</b><span>${isCustom()?"Programme importé":"Niveau "+NIV[niveau(S.profile)]}</span>`;
-if($("#exl"))drawEx();drawCharts();if($("#adm"))loadAdmin();setHeat()}
+if($("#exl"))drawEx();drawCharts();if($("#adm"))loadAdmin();setHeat();if(restGet()&&!__rt)restTick()}
 function logOf(id){const k=dateKey(view.day);S.logs[k]=S.logs[k]||{};return S.logs[k][id]=S.logs[k][id]||{}}
 function addWeight(kg){const d=TODAY;S.weights=S.weights.filter(w=>w.d!==d);S.weights.push({d,kg});S.weights.sort((a,b)=>a.d<b.d?-1:1);S.profile.poids=kg;S.profile._t=Date.now();
 const now=new Date(d+"T12:00:00"),age=w=>(now-new Date(w.d+"T12:00:00"))/864e5,old=S.weights.filter(w=>age(w)>=13&&age(w)<=24),
@@ -1265,10 +1305,10 @@ else if(a==="mode"){view.mode=b.dataset.m;view.swap={};render()}
 else if(a==="swap"){view.swap[b.dataset.id]=!view.swap[b.dataset.id];render()}
 else if(a==="open"){const dt=b.closest("article").querySelector("details");dt.open=!dt.open}
 else if(a==="set"&&b.closest(".srows")){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),sk=setMig(lg),was=(lg.done||0)>=n;lg.done=was?n-1:n;
-if(!was){const bs=b.closest(".srows").querySelectorAll(".skg");for(let k=0;k<n;k++)if(!sk[k]){const sg=bs[k]&&bs[k].dataset.sug;sk[k]=sg?String(num(sg)):(sk[k]||"")}}setTop(id,lg);save();render();if(!was){const nb=document.querySelector('.srows [data-act=set][data-id="'+CSS.escape(id)+'"]');ambPulse(nb&&nb.closest(".card"))}}
+if(!was){const bs=b.closest(".srows").querySelectorAll(".skg");for(let k=0;k<n;k++)if(!sk[k]){const sg=bs[k]&&bs[k].dataset.sug;sk[k]=sg?String(num(sg)):(sk[k]||"")}}setTop(id,lg);save();render();if(!was){const nb=document.querySelector('.srows [data-act=set][data-id="'+CSS.escape(id)+'"]');ambPulse(nb&&nb.closest(".card"));restAfterSet(b,n)}}
 else if(a==="skg"){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),pv=prev(id),e=EX[id],cur=setVal(lg,n-1);
 openPad({title:`Série ${n} : ${e?(isHome(id)&&hv(id)?hv(id).n:e.n):""}`,label:`Charge de la série ${n}`,sub:pv&&pv.s&&pv.s.some(Boolean)?`Dernière fois : ${pv.s.filter(Boolean).map(x=>esc(kgs(num(x)))).join(" · ")} kg`:pv&&pv.kg?`Dernière fois : ${esc(kgs(num(pv.kg)))} kg${pv.feel==="facile"?", c’était facile":pv.feel==="dur"?", c’était dur":""}`:"Première fois : note la charge que tu prends",val:cur||b.dataset.sug,fresh:!!(cur||b.dataset.sug),base:cur||b.dataset.sug,steps:[-2.5,-1,1,2.5],
-ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id),sk=setMig(l);while(sk.length<n)sk.push("");sk[n-1]=v===""?"":String(v);if(v!=="")l.done=Math.max(l.done||0,n);setTop(id,l);save();render()}})}
+ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id),sk=setMig(l);while(sk.length<n)sk.push("");sk[n-1]=v===""?"":String(v);const bf=l.done||0;if(v!=="")l.done=Math.max(bf,n);setTop(id,l);save();render();if((l.done||0)>bf){const ck=b.closest(".srow")&&b.closest(".srow").querySelector(".schk");if(ck)restAfterSet(ck,n)}}})}
 else if(a==="set"){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),was=lg.done||0;lg.done=(lg.done||0)>=n?n-1:n;if(lg.done>was)ambPulse(b.closest(".card"));save();b.closest(".sets").querySelectorAll(".set").forEach((x,j)=>x.setAttribute("aria-pressed",j<lg.done))}
 else if(a==="feel"){const id=b.dataset.id,v=b.dataset.v,lg=logOf(id);lg.feel=lg.feel===v?null:v;histSet(id,{feel:lg.feel,kg:lg.kg||undefined});save();b.parentNode.querySelectorAll("[data-act=feel]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===lg.feel))}
 else if(a==="rate"){const k=dateKey(view.day),v=+b.dataset.v;if(S.ratings[k]===v)delete S.ratings[k];else S.ratings[k]=v;save();b.parentNode.querySelectorAll("[data-act=rate]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===S.ratings[k]));if(S.ratings[k])flash("Noté. Le volume s’ajuste sur tes 3 dernières séances.")}
@@ -1311,6 +1351,11 @@ else if(a==="music-go"){const v=($("#m-url").value||"").trim(),u=normMusic(v);if
 else if(a==="alg-edit"){view.ptab="nut";if(location.hash==="#profil")render();else location.hash="profil";setTimeout(()=>{const f=$("#fs-alim");if(f){f.scrollIntoView({block:"start"});window.scrollBy(0,-80)}},120)}
 else if(a==="ptab"){setPtab(b.dataset.t)}
 else if(a==="meal-alt"){mealNext(b.dataset.dk,b.dataset.slot);render()}
+else if(a==="rest-add"){restAdd(15)}
+else if(a==="rest-skip"){restSkip()}
+else if(a==="chrono-tg"){const k=b.dataset.k;S.settings[k]=S.settings[k]===false;save();b.setAttribute("aria-pressed",S.settings[k]);if(k==="chrono"&&!S.settings[k])restSkip()}
+else if(a==="rap-rep"){const c=rapCfg();c.rep=c.rep===false;rapSave(c);b.setAttribute("aria-pressed",c.rep);if(!c.rep)restUnserver()}
+else if(a==="rap-rem"){const c=rapCfg();c.rem=c.rem===false;rapSave(c);b.setAttribute("aria-pressed",c.rem);rapSyncSoon()}
 else if(a==="accent"){if(!S.profile)return;const c=b.dataset.c,L=ACCENTS.find(x=>x[0]===c);if(!L)return;S.profile.couleur=c;S.profile._t=Date.now();save();render();flash("Couleur "+L[1].toLowerCase()+" appliquée")}
 else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v);if(v&&!u){$("#e-music").textContent="Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://";return}S.profile.music=u||"";S.profile._t=Date.now();save();render();flash(u?`Playlist ${musicSvc(u)} enregistrée : le bouton Ma musique l’ouvrira`:"Lien retiré")}
 else if(a==="music-del"){S.profile.music="";S.profile._t=Date.now();save();render();flash("Playlist retirée")}
@@ -1342,7 +1387,7 @@ else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("P
 else{render();flash("Profil enregistré, programme mis à jour")}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
-syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
+syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user){pullState();rapSyncSoon()}else if(ACC.pending)pushState()});
 }
