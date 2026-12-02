@@ -320,7 +320,7 @@ html[data-fx=vitesse] .hero .word{top:auto;bottom:-34px;-webkit-text-stroke:1.3p
 @media (prefers-reduced-motion:reduce){.hero .hau i,html[data-fx=vitesse] .hero .streaks i{animation:none!important}}
 .restbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;background:rgb(21 21 24/.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(var(--accent-rgb)/.45);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.45)}
 .restbar[hidden]{display:none}.rb-prog{height:3px;background:rgb(255 255 255/.08)}.rb-prog i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
-.rb-main{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}.rb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rb-main{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}
 .rb-t{font:700 21px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}.rb-s{font-size:var(--fs-xs);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-b{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:600 14px var(--font-ui);cursor:pointer}.rb-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .restbar.end{border-color:var(--accent);animation:rbend 1s ease-out}.restbar.end .rb-t{color:var(--accent-2)}.restbar.end .rb-b{display:none}
@@ -328,6 +328,26 @@ html[data-fx=vitesse] .hero .word{top:auto;bottom:-34px;-webkit-text-stroke:1.3p
 body.has-rest #app{padding-bottom:96px}
 @media (min-width:1024px){.restbar{left:auto;right:28px;bottom:28px;width:440px}}
 @media (prefers-reduced-motion:reduce){.restbar.end{animation:none}.rb-prog i{transition:none}}
+:root{--rest:#D4FF3A;--rest-rgb:212 255 58}
+.restpop{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:rpfade .22s ease-out;cursor:pointer}
+.restpop[hidden]{display:none}
+.rp-card{width:min(310px,86vw);padding:24px 20px 14px;border-radius:30px;background:rgb(14 14 17/.97);border:2px solid var(--rest);box-shadow:0 0 0 7px rgb(var(--rest-rgb)/.13),0 24px 60px rgb(0 0 0/.65),0 0 70px rgb(var(--rest-rgb)/.28);text-align:center;cursor:default;animation:rppop .5s cubic-bezier(.2,1.55,.4,1)}
+.rp-ring{position:relative;width:196px;height:196px;margin:0 auto}.rp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rp-tr{fill:none;stroke:rgb(255 255 255/.1);stroke-width:9}.rp-pg{fill:none;stroke:var(--rest);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s linear;filter:drop-shadow(0 0 6px rgb(var(--rest-rgb)/.6))}
+.rp-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.rp-l{font:600 14px var(--font-ui);color:var(--rest)}
+.rp-t{font:700 58px/1 var(--font-display);font-variant-numeric:tabular-nums;color:#fff;letter-spacing:-.02em}
+.rp-s{margin:14px 0 16px;color:var(--text-2);font-size:var(--fs-sm)}.rp-acts{display:flex;gap:10px;justify-content:center}
+.rp-b{min-height:48px;min-width:104px;padding:0 18px;border-radius:999px;border:1px solid rgb(255 255 255/.2);background:transparent;color:#fff;font:600 15px var(--font-ui);cursor:pointer}.rp-b:focus-visible{outline:2px solid var(--rest);outline-offset:2px}
+.rp-h{margin:12px 0 0;font-size:var(--fs-xs);color:var(--text-3,#77777f)}
+.restpop.go .rp-acts,.restpop.go .rp-h{display:none}.restpop.go .rp-t{color:var(--rest);font-size:64px}.restpop.go .rp-card{animation:rppop .5s cubic-bezier(.2,1.55,.4,1),rpglow 1.2s ease-out}
+.restpop.out{animation:rpfadeout .28s ease-in forwards}.restpop.out .rp-card{animation:rpout .28s ease-in forwards}
+@keyframes rppop{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+@keyframes rpout{to{transform:translateY(34vh) scale(.3);opacity:0}}@keyframes rpfade{from{opacity:0}}@keyframes rpfadeout{to{opacity:0}}
+@keyframes rpglow{0%{box-shadow:0 0 0 0 rgb(var(--rest-rgb)/.8),0 24px 60px rgb(0 0 0/.65)}100%{box-shadow:0 0 0 40px rgb(var(--rest-rgb)/0),0 24px 60px rgb(0 0 0/.65)}}
+.restbar{border-color:rgb(var(--rest-rgb)/.55)}.rb-prog i{background:var(--rest)}.restbar.end{border-color:var(--rest)}.restbar.end .rb-t{color:var(--rest)}
+.rb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;min-height:44px;justify-content:center}
+@keyframes rbend{0%{box-shadow:0 0 0 0 rgb(var(--rest-rgb)/.7)}100%{box-shadow:0 0 0 20px rgb(var(--rest-rgb)/0)}}
+@media (prefers-reduced-motion:reduce){.restpop,.restpop .rp-card,.restpop.out,.restpop.out .rp-card{animation:none!important}.rp-pg{transition:none}}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(11 11 13/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1217,21 +1237,30 @@ function restBeep(){if(chronoSon()&&__ac){try{const t=__ac.currentTime+.02;[[0,8
 async function restEndpoint(){if(window.__vyEP)return window.__vyEP;if(!ACC.user||!ACC.sb||!PUSH_OK())return null;const c=rapCfg();if(!c.on||c.rep===false)return null;try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();return sub?sub.endpoint:null}catch(e){return null}}
 async function restServer(r){const ep=await restEndpoint();if(!ep)return;try{const{error}=await ACC.sb.from("repos").upsert({endpoint:ep,fin:new Date(r.fin).toISOString(),titre:"Repos terminé",corps:r.lab?`C’est reparti : ${r.lab}.`:"C’est reparti pour la série suivante.",created_at:new Date().toISOString()},{onConflict:"endpoint"});const x=restGet();if(x&&x.fin===r.fin){x.srv=!error;restSet(x)}}catch(e){}}
 async function restUnserver(){const ep=await restEndpoint();if(!ep)return;try{await ACC.sb.from("repos").delete().eq("endpoint",ep)}catch(e){}}
-function restAfterSet(btn,n){if(!btn||!chronoOn())return;if(!document.querySelector('.srows [data-act=set][aria-pressed="false"]'))return;const ser=+btn.dataset.ser||0,nm=btn.dataset.nm||"";restStart(+btn.dataset.rest,n<ser?`série ${n+1} de ${nm}`:"exercice suivant")}
-function restStart(sec,lab){if(!chronoOn()||!(sec>0))return;restAudio();const r={fin:Date.now()+sec*1000,tot:sec*1000,lab:lab||""};restSet(r);restServer(r);restTick()}
-function restAdd(s){const r=restGet();if(!r)return;r.fin+=s*1000;r.tot+=s*1000;r.cx=false;restSet(r);restServer(r);restTick()}
-function restSkip(){const r=restGet();restSet(null);if(r&&r.srv&&!r.cx)restUnserver();restHide()}
-function restBar(){let el=$("#restbar");if(!el){el=document.createElement("div");el.id="restbar";el.className="restbar";el.setAttribute("role","timer");el.setAttribute("aria-label","Minuteur de repos");el.hidden=true;el.innerHTML='<div class="rb-prog"><i></i></div><div class="rb-main"><div class="rb-txt"><b class="rb-t"></b><span class="rb-s"></span></div><button type="button" class="rb-b" data-act="rest-add">+15 s</button><button type="button" class="rb-b" data-act="rest-skip">Passer</button></div>';document.body.appendChild(el)}return el}
+function restAfterSet(btn,n){if(!btn||!chronoOn())return;if(!document.querySelector('.srows [data-act=set][aria-pressed="false"]'))return;const ser=+btn.dataset.ser||0,nm=btn.dataset.nm||"";restStart(+btn.dataset.rest,n<ser?`série ${n+1} de ${nm}`:"exercice suivant",true)}
+function restStart(sec,lab,pop){if(!chronoOn()||!(sec>0))return;restAudio();const r={fin:Date.now()+sec*1000,tot:sec*1000,lab:lab||""};restSet(r);restServer(r);restTick();if(pop)restPop()}
+function restAdd(s){const r=restGet();if(!r)return;r.fin+=s*1000;r.tot+=s*1000;r.cx=false;restSet(r);restServer(r);restTick();const p=$("#restpop");if(p&&!p.hidden)restPopTimer(2600)}
+function restSkip(){const r=restGet();restSet(null);if(r&&r.srv&&!r.cx)restUnserver();restHide();restPopClose()}
+function restBar(){let el=$("#restbar");if(!el){el=document.createElement("div");el.id="restbar";el.className="restbar";el.setAttribute("role","timer");el.setAttribute("aria-label","Minuteur de repos");el.hidden=true;el.innerHTML='<div class="rb-prog"><i></i></div><div class="rb-main"><button type="button" class="rb-txt" data-act="rest-max" aria-label="Agrandir le minuteur"><b class="rb-t"></b><span class="rb-s"></span></button><button type="button" class="rb-b" data-act="rest-add">+15 s</button><button type="button" class="rb-b" data-act="rest-skip">Passer</button></div>';document.body.appendChild(el)}return el}
 function restHide(){const el=$("#restbar");if(el){el.hidden=true;el.classList.remove("end")}document.body.classList.remove("has-rest");clearInterval(__rt);__rt=0}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function restTick(){const r=restGet();if(!r){restHide();return}const el=restBar(),left=r.fin-Date.now(),vis=document.visibilityState==="visible";el.hidden=false;document.body.classList.add("has-rest");
-if(left<=0){clearInterval(__rt);__rt=0;if(left<-15000){restSet(null);restHide();return}if(!r.done){r.done=1;restSet(r);if(vis&&left>-2500)restBeep()}
+if(left<=0){clearInterval(__rt);__rt=0;if(left<-15000){restSet(null);restHide();return}if(!r.done){r.done=1;restSet(r);if(vis&&left>-2500){restBeep();restPop("go")}}
 el.classList.add("end");el.querySelector(".rb-t").textContent="C’est reparti !";el.querySelector(".rb-s").textContent=r.lab?r.lab.charAt(0).toUpperCase()+r.lab.slice(1):"Série suivante";el.querySelector(".rb-prog i").style.transform="scaleX(1)";
 setTimeout(()=>{const x=restGet();if(x&&x.fin===r.fin){restSet(null);restHide()}},4000);return}
 if(vis&&r.srv&&!r.cx&&left<=4000){r.cx=true;restSet(r);restUnserver()}
-el.classList.remove("end");el.querySelector(".rb-t").textContent="Repos "+mmss(left);el.querySelector(".rb-s").textContent=r.lab?"Puis : "+r.lab:"";el.querySelector(".rb-prog i").style.transform=`scaleX(${Math.min(1,Math.max(0,1-left/r.tot)).toFixed(4)})`;
+el.classList.remove("end");el.querySelector(".rb-t").textContent="Repos "+mmss(left);el.querySelector(".rb-s").textContent=r.lab?"Puis : "+r.lab:"";el.querySelector(".rb-prog i").style.transform=`scaleX(${Math.min(1,Math.max(0,1-left/r.tot)).toFixed(4)})`;restPopPaint();
 if(!__rt)__rt=setInterval(restTick,250)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")restTick()});
+// Fenêtre centrale du minuteur : surgit quand on valide une série, puis se range dans la barre du bas
+let __rpT=0;const RP_C=326.73;
+function restPopEl(){let el=$("#restpop");if(!el){el=document.createElement("div");el.id="restpop";el.className="restpop";el.dataset.act="rest-min";el.hidden=true;el.innerHTML='<div class="rp-card" role="timer" aria-label="Minuteur de repos"><div class="rp-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rp-tr"/><circle cx="60" cy="60" r="52" class="rp-pg"/></svg><div class="rp-time"><span class="rp-l">Repos</span><b class="rp-t">0:00</b></div></div><p class="rp-s"></p><div class="rp-acts"><button type="button" class="rp-b" data-act="rest-add">+15 s</button><button type="button" class="rp-b" data-act="rest-skip">Passer</button></div><p class="rp-h">Touche à côté pour réduire</p></div>';document.body.appendChild(el)}return el}
+function restPopTimer(ms){clearTimeout(__rpT);__rpT=setTimeout(restPopClose,ms)}
+function restPop(mode){const el=restPopEl();el.classList.remove("out","go");if(mode==="go")el.classList.add("go");el.hidden=false;const c=el.querySelector(".rp-card");c.style.animation="none";void c.offsetWidth;c.style.animation="";restPopPaint();restPopTimer(mode==="go"?1800:2600)}
+function restPopClose(){const el=$("#restpop");clearTimeout(__rpT);if(!el||el.hidden)return;el.classList.add("out");setTimeout(()=>{if(el.classList.contains("out")){el.hidden=true;el.classList.remove("out","go")}},280)}
+function restPopPaint(){const el=$("#restpop");if(!el||el.hidden)return;const r=restGet(),pg=el.querySelector(".rp-pg");
+if(el.classList.contains("go")){el.querySelector(".rp-l").textContent="C’est reparti";el.querySelector(".rp-t").textContent="Go !";el.querySelector(".rp-s").textContent=r&&r.lab?r.lab.charAt(0).toUpperCase()+r.lab.slice(1):"Série suivante";pg.style.strokeDashoffset="0";return}
+if(!r){restPopClose();return}const left=Math.max(0,r.fin-Date.now());el.querySelector(".rp-l").textContent="Repos";el.querySelector(".rp-t").textContent=mmss(left);el.querySelector(".rp-s").textContent=r.lab?"Puis : "+r.lab:"";pg.style.strokeDasharray=RP_C;pg.style.strokeDashoffset=(RP_C*(1-left/r.tot)).toFixed(2)}
 function chronoCard(){const c=rapCfg(),push=ACC.on&&RAP_ON&&ACC.user&&PUSH_OK()&&c.on;
 return `<section class="card" id="chronoCard"><h3>Minuteur de repos</h3><p class="s mut">Quand tu coches une série, le repos prévu démarre tout seul en bas de l’écran.</p>
 <div class="toggle"><span>Minuteur</span><button class="sw" data-act="chrono-tg" data-k="chrono" aria-pressed="${chronoOn()}" aria-label="Minuteur de repos"></button></div>
@@ -1351,6 +1380,8 @@ else if(a==="music-go"){const v=($("#m-url").value||"").trim(),u=normMusic(v);if
 else if(a==="alg-edit"){view.ptab="nut";if(location.hash==="#profil")render();else location.hash="profil";setTimeout(()=>{const f=$("#fs-alim");if(f){f.scrollIntoView({block:"start"});window.scrollBy(0,-80)}},120)}
 else if(a==="ptab"){setPtab(b.dataset.t)}
 else if(a==="meal-alt"){mealNext(b.dataset.dk,b.dataset.slot);render()}
+else if(a==="rest-min"){restPopClose()}
+else if(a==="rest-max"){if(restGet())restPop()}
 else if(a==="rest-add"){restAdd(15)}
 else if(a==="rest-skip"){restSkip()}
 else if(a==="chrono-tg"){const k=b.dataset.k;S.settings[k]=S.settings[k]===false;save();b.setAttribute("aria-pressed",S.settings[k]);if(k==="chrono"&&!S.settings[k])restSkip()}
@@ -1386,7 +1417,7 @@ if(mode==="step1"){if(perso&&!isCustom()){impInit({onboard:true});location.hash=
 else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("Programme ajusté à ton profil")}
 else{render();flash("Profil enregistré, programme mis à jour")}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet();restPopClose()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
 syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user){pullState();rapSyncSoon()}else if(ACC.pending)pushState()});
