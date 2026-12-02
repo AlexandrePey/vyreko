@@ -69,7 +69,7 @@ details p{font-size:15px}
 .demo{position:relative;aspect-ratio:3/2;border-radius:var(--r-md);overflow:hidden;background:var(--surface-2);margin:var(--sp-2) 0}
 .demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .demo img+img,.demo .end{animation:flip 3s ease-in-out infinite}
-.demo .pos{position:absolute;left:8px;bottom:8px;background:rgb(11 11 13/.75);color:var(--text);font-size:12px;font-weight:600;padding:3px 9px;border-radius:8px}
+.demo .pos{position:absolute;left:8px;bottom:8px;background:rgb(var(--bg-rgb)/.75);color:var(--text);font-size:12px;font-weight:600;padding:3px 9px;border-radius:8px}
 .demo .end{background:var(--accent);color:var(--on-accent)}
 .demo.none{aspect-ratio:auto;padding:var(--sp-4);text-align:center}
 @keyframes flip{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
@@ -133,13 +133,13 @@ body{background:transparent}
 @keyframes amb1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-120px,140px) scale(1.12)}100%{transform:translate(-40px,320px) scale(.95)}}
 @keyframes amb2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(140px,-160px) scale(1.1)}100%{transform:translate(60px,-320px) scale(.9)}}
 @keyframes amb3{0%{opacity:0;translate:-90px 160px}18%{opacity:.8}55%{opacity:.35}100%{opacity:0;translate:140px -230px}}
-.hero{background:rgb(11 11 13/.42)}
-.card,.metric{background:rgb(21 21 24/.68)}
+.hero{background:rgb(var(--bg-rgb)/.42)}
+.card,.metric{background:rgb(var(--card-rgb)/.68)}
 @media (prefers-reduced-motion:reduce){.ambient .a1,.ambient .a2,.ambient .a3,.ambient .ln i,.ambient.pulse::after{animation:none}.ambient .ln{display:none}}
 .cols.nut{display:flex;flex-direction:column}.cols.nut .col-side{order:-1}
 nav.tabs .side-logo,nav.tabs .side-user{display:none}
 @media (min-width:1024px){
-nav.tabs{top:0;bottom:0;right:auto;width:248px;display:flex;flex-direction:column;gap:4px;padding:28px 14px 20px;border-top:0;border-right:1px solid var(--border);background:rgb(11 11 13/.82)}
+nav.tabs{top:0;bottom:0;right:auto;width:248px;display:flex;flex-direction:column;gap:4px;padding:28px 14px 20px;border-top:0;border-right:1px solid var(--border);background:rgb(var(--bg-rgb)/.82)}
 nav.tabs .side-logo{display:block;padding:2px 12px 30px}nav.tabs .side-logo img{height:26px;display:block}
 nav.tabs a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 12px;border-radius:var(--r-md);font-size:15px;font-weight:500}
 nav.tabs .ic{width:auto;height:auto}nav.tabs a[aria-current=page] .ic{background:none}
@@ -318,7 +318,7 @@ html[data-fx=vitesse] .hero .streaks i:nth-child(odd){animation-duration:2.3s!im
 @keyframes streakv{0%{opacity:0;transform:rotate(-58deg) translateX(-160px)}12%{opacity:.95}70%{opacity:.5}100%{opacity:0;transform:rotate(-58deg) translateX(260px)}}
 html[data-fx=vitesse] .hero .word{top:auto;bottom:-34px;-webkit-text-stroke:1.3px rgb(var(--accent-rgb)/calc(.22 + var(--heat,0) * .25))}
 @media (prefers-reduced-motion:reduce){.hero .hau i,html[data-fx=vitesse] .hero .streaks i{animation:none!important}}
-.restbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;background:rgb(21 21 24/.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(var(--accent-rgb)/.45);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.45)}
+.restbar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;background:rgb(var(--card-rgb)/.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgb(var(--accent-rgb)/.45);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.45)}
 .restbar[hidden]{display:none}.rb-prog{height:3px;background:rgb(255 255 255/.08)}.rb-prog i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
 .rb-main{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px}
 .rb-t{font:700 21px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}.rb-s{font-size:var(--fs-xs);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -328,7 +328,7 @@ html[data-fx=vitesse] .hero .word{top:auto;bottom:-34px;-webkit-text-stroke:1.3p
 body.has-rest #app{padding-bottom:96px}
 @media (min-width:1024px){.restbar{left:auto;right:28px;bottom:28px;width:440px}}
 @media (prefers-reduced-motion:reduce){.restbar.end{animation:none}.rb-prog i{transition:none}}
-:root{--rest:#D4FF3A;--rest-rgb:212 255 58}
+:where(:root){--rest:#D4FF3A;--rest-rgb:212 255 58}
 .restpop{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:rpfade .22s ease-out;cursor:pointer}
 .restpop[hidden]{display:none}
 .rp-card{width:min(310px,86vw);padding:24px 20px 14px;border-radius:30px;background:rgb(14 14 17/.97);border:2px solid var(--rest);box-shadow:0 0 0 7px rgb(var(--rest-rgb)/.13),0 24px 60px rgb(0 0 0/.65),0 0 70px rgb(var(--rest-rgb)/.28);text-align:center;cursor:default;animation:rppop .5s cubic-bezier(.2,1.55,.4,1)}
@@ -349,7 +349,7 @@ body.has-rest #app{padding-bottom:96px}
 @keyframes rbend{0%{box-shadow:0 0 0 0 rgb(var(--rest-rgb)/.7)}100%{box-shadow:0 0 0 20px rgb(var(--rest-rgb)/0)}}
 @media (prefers-reduced-motion:reduce){.restpop,.restpop .rp-card,.restpop.out,.restpop.out .rp-card{animation:none!important}.rp-pg{transition:none}}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
-.ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(11 11 13/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(var(--bg-rgb)/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pp>fieldset:first-child,.pp>.card:first-child,.pp>section:first-child{margin-top:var(--sp-3)}.pp>label:first-child{margin-top:var(--sp-3)}
 .pf-save{margin-top:var(--sp-6)}.pf-save .err:empty{display:none}
@@ -358,6 +358,12 @@ body.has-rest #app{padding-bottom:96px}
 .meal-alt{display:flex;justify-content:center;width:100%;margin-top:12px;min-height:var(--tap)}
 .alg-h{display:flex;align-items:center;gap:10px}.alg-h h3{margin:0}.alg-h svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .alg-d{margin-top:var(--sp-2)}.alg-d summary{cursor:pointer;font-weight:600;color:var(--accent-2);min-height:var(--tap);display:flex;align-items:center}.alg-d ul{margin:4px 0 0;padding-left:18px}.alg-d li{margin:6px 0;font-size:var(--fs-sm);color:var(--text-2)}.alg-d b{color:var(--text);font-weight:600}.alg-n{margin:6px 0 0}
+.acc-t{margin:var(--sp-4) 0 0;font:600 var(--fs-sm) var(--font-ui);color:var(--text-2)}
+.amb-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:var(--sp-2)}
+.amb-o{appearance:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:var(--tap);padding:10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--amb-bg);color:#F5F5F7;text-align:left;cursor:pointer;overflow:hidden}
+.amb-v{display:block;width:100%;height:46px;border-radius:10px;margin-bottom:8px;background:radial-gradient(70% 90% at 15% 20%,var(--amb-1),transparent 70%),radial-gradient(60% 90% at 85% 30%,var(--amb-2),transparent 70%),radial-gradient(70% 80% at 55% 110%,var(--amb-3),transparent 70%),var(--amb-bg)}
+.amb-n{font:600 var(--fs-sm) var(--font-ui)}.amb-s{font-size:var(--fs-xs);color:rgb(245 245 247/.7)}
+.amb-o[aria-checked=true]{border-color:var(--amb-1);box-shadow:0 0 0 2px var(--amb-1)}.amb-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acc-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:var(--sp-3)}
 .acc-o{appearance:none;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:var(--tap);padding:12px 4px 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font:600 var(--fs-sm) var(--font-ui);cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
 .acc-o i{width:28px;height:28px;border-radius:50%;display:block}
@@ -1204,10 +1210,12 @@ flash(`${EX[id].n} ajouté${ADX.scope==="p"?` à chaque séance ${unesc(T[sid].n
 function unextra(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(w.d[dk]&&w.d[dk].includes(id))w.d[dk]=w.d[dk].filter(x=>x!==id);else if(w.p[sid])w.p[sid]=w.p[sid].filter(x=>x!==id);w._t=Date.now();save();render();flash(`${EX[id].n} retiré de la séance`)}
 // ===== Couleur d'accent : choisie dans le Profil, enregistrée avec le compte =====
 const ACCENTS=[["orange","Orange","#FF7900"],["rose","Rose","#FF5FA8"],["violet","Violet","#A78BFA"],["bleu","Bleu","#38BDF8"]];
-const accentOf=()=>{const c=S.profile&&S.profile.couleur;return ACCENTS.some(x=>x[0]===c)?c:"orange"};
-function applyAccent(){const c=accentOf(),r=document.documentElement;if(c==="orange"){if(r.dataset.accent)delete r.dataset.accent}else if(r.dataset.accent!==c)r.dataset.accent=c;try{localStorage.setItem("vy-couleur",c)}catch(e){}}
-function couleurCard(){const c=accentOf();return `<section class="card" id="couleurCard"><h3>Couleur de l’appli</h3><p class="s mut">Change la couleur des boutons et des repères. Le logo et l’icône de l’appli restent orange.</p>
-<div class="acc-l" role="radiogroup" aria-label="Couleur de l’appli">${ACCENTS.map(([k,l,hx])=>`<button type="button" class="acc-o" role="radio" aria-checked="${k===c}" data-act="accent" data-c="${k}"><i style="background:${hx}"></i><span>${l}</span></button>`).join("")}</div></section>`}
+const AMBS=[["vice","Néon Vice","Coucher de soleil à Miami",["#FF3EA5","#FF8A3D","#2DE2E6"],"#160B24"],["bio","Bioluminescence","Forêt de nuit qui brille",["#22D3EE","#8B5CF6","#E879F9"],"#04141B"],["neo","Néo-Tokyo","Ville futuriste et néons",["#F2E52B","#FF2A6D","#05D9E8"],"#0B0A12"],["legende","Légende","Aventure, forêt et or ancien",["#E9C46A","#52B788","#2A6F97"],"#0C1510"]];
+const accentOf=()=>{const c=S.profile&&S.profile.couleur;return ACCENTS.some(x=>x[0]===c)||AMBS.some(x=>x[0]===c)?c:"orange"};
+function applyAccent(){const c=accentOf(),r=document.documentElement;if(c==="orange"){if(r.dataset.accent)delete r.dataset.accent}else if(r.dataset.accent!==c)r.dataset.accent=c;try{localStorage.setItem("vy-couleur",c)}catch(e){}const A=AMBS.find(x=>x[0]===c),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",A?A[4]:"#0B0B0D")}
+function couleurCard(){const c=accentOf();return `<section class="card" id="couleurCard"><h3>Couleur et ambiance</h3><p class="s mut">Une couleur change les boutons et les repères. Une ambiance change aussi le fond et la lumière qui bouge. Le logo et l’icône restent orange.</p>
+<div role="radiogroup" aria-label="Couleur ou ambiance de l’appli"><p class="acc-t">Couleurs</p><div class="acc-l">${ACCENTS.map(([k,l,hx])=>`<button type="button" class="acc-o" role="radio" aria-checked="${k===c}" data-act="accent" data-c="${k}"><i style="background:${hx}"></i><span>${l}</span></button>`).join("")}</div>
+<p class="acc-t">Ambiances</p><div class="amb-l">${AMBS.map(([k,l,s,cs,bg])=>`<button type="button" class="amb-o" role="radio" aria-checked="${k===c}" data-act="accent" data-c="${k}" style="--amb-bg:${bg};--amb-1:${cs[0]};--amb-2:${cs[1]};--amb-3:${cs[2]}"><span class="amb-v" aria-hidden="true"></span><span class="amb-n">${l}</span><span class="amb-s">${s}</span></button>`).join("")}</div></div></section>`}
 function ambPulse(card){if(card){card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),950)}const a=$(".ambient");if(!a)return;a.classList.remove("pulse");void a.offsetWidth;a.classList.add("pulse");clearTimeout(window.__ambT);window.__ambT=setTimeout(()=>a.classList.remove("pulse"),1200)}
 // ===== Fond vivant : parallaxe au défilement, chaleur qui monte avec les séries validées =====
 let __heat=-1;
@@ -1387,7 +1395,7 @@ else if(a==="rest-skip"){restSkip()}
 else if(a==="chrono-tg"){const k=b.dataset.k;S.settings[k]=S.settings[k]===false;save();b.setAttribute("aria-pressed",S.settings[k]);if(k==="chrono"&&!S.settings[k])restSkip()}
 else if(a==="rap-rep"){const c=rapCfg();c.rep=c.rep===false;rapSave(c);b.setAttribute("aria-pressed",c.rep);if(!c.rep)restUnserver()}
 else if(a==="rap-rem"){const c=rapCfg();c.rem=c.rem===false;rapSave(c);b.setAttribute("aria-pressed",c.rem);rapSyncSoon()}
-else if(a==="accent"){if(!S.profile)return;const c=b.dataset.c,L=ACCENTS.find(x=>x[0]===c);if(!L)return;S.profile.couleur=c;S.profile._t=Date.now();save();render();flash("Couleur "+L[1].toLowerCase()+" appliquée")}
+else if(a==="accent"){if(!S.profile)return;const c=b.dataset.c,L=ACCENTS.find(x=>x[0]===c),A=AMBS.find(x=>x[0]===c);if(!L&&!A)return;S.profile.couleur=c;S.profile._t=Date.now();save();render();flash(A?"Ambiance "+A[1]+" appliquée":"Couleur "+L[1].toLowerCase()+" appliquée")}
 else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v);if(v&&!u){$("#e-music").textContent="Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://";return}S.profile.music=u||"";S.profile._t=Date.now();save();render();flash(u?`Playlist ${musicSvc(u)} enregistrée : le bouton Ma musique l’ouvrira`:"Lien retiré")}
 else if(a==="music-del"){S.profile.music="";S.profile._t=Date.now();save();render();flash("Playlist retirée")}
 else if(a==="inew"){if(view.imp&&view.imp.img)URL.revokeObjectURL(view.imp.img);impInit();if(location.hash==="#importer")render();else location.hash="importer";window.scrollTo(0,0)}
