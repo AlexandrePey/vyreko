@@ -15,7 +15,7 @@
   --vy-orange:#FF7900;--vy-orange-light:#FFA928;--vy-orange-deep:#E85D04;
   --vy-black:#0B0B0D;--vy-anthracite:#151518;--vy-graphite:#1C1C20;--vy-gray-dark:#242428;
   --vy-white:#F5F5F7;--vy-gray:#96969F;--vy-green:#34D399;--vy-red:#EF4444;
-  --vy-gradient:linear-gradient(135deg,var(--accent-2),var(--accent),var(--accent-active));--accent-rgb:255 121 0;
+  --vy-gradient:linear-gradient(135deg,var(--accent-2),var(--accent),var(--accent-active));--accent-rgb:255 121 0;--accent-d-rgb:232 93 4;--accent-l-rgb:255 169 40;
 
   --bg:var(--vy-black);--surface:var(--vy-anthracite);--surface-2:var(--vy-graphite);--border:var(--vy-gray-dark);
   --text:var(--vy-white);--text-2:var(--vy-gray);--accent:var(--vy-orange);--accent-2:var(--vy-orange-light);--accent-active:var(--vy-orange-deep);
@@ -30,9 +30,9 @@
   --tap:44px;
 }
 /* Couleur d'accent choisie dans le Profil (le logo et l'icône restent orange) */
-:root[data-accent=rose]{--accent:#FF5FA8;--accent-2:#FF94C4;--accent-active:#E43D8A;--accent-rgb:255 95 168}
-:root[data-accent=violet]{--accent:#A78BFA;--accent-2:#C4B5FD;--accent-active:#8B5CF6;--accent-rgb:167 139 250}
-:root[data-accent=bleu]{--accent:#38BDF8;--accent-2:#7DD3FC;--accent-active:#0EA5E9;--accent-rgb:56 189 248}
+:root[data-accent=rose]{--accent:#FF5FA8;--accent-2:#FF94C4;--accent-active:#E43D8A;--accent-rgb:255 95 168;--accent-d-rgb:228 61 138;--accent-l-rgb:255 148 196}
+:root[data-accent=violet]{--accent:#A78BFA;--accent-2:#C4B5FD;--accent-active:#8B5CF6;--accent-rgb:167 139 250;--accent-d-rgb:139 92 246;--accent-l-rgb:196 181 253}
+:root[data-accent=bleu]{--accent:#38BDF8;--accent-2:#7DD3FC;--accent-active:#0EA5E9;--accent-rgb:56 189 248;--accent-d-rgb:14 165 233;--accent-l-rgb:125 211 252}
 
 
 /* 2. Base */
