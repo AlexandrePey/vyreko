@@ -359,6 +359,8 @@ body.has-rest #app{padding-bottom:96px}
 .wday.done{border-color:var(--border);background:rgb(var(--card-rgb)/var(--card-a,.68));box-shadow:none;display:flex;align-items:center;gap:8px}.wday.done .wd-h{margin:0;flex:1}.wday.done .wd-h svg{color:var(--vy-green,#4ade80);background:rgb(74 222 128/.14)}
 .wday .wkg{color:var(--text);font-weight:700}
 .wbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:var(--sp-3)}.wbtn svg{width:20px;height:20px}
+.addx svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.imp-focus{box-shadow:0 0 0 2px var(--accent),0 0 30px rgb(var(--accent-rgb)/.35);transition:box-shadow .4s}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(var(--bg-rgb)/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -648,7 +650,7 @@ const notes=[];if(deload()&&!s.c)notes.push("Semaine allégée : une série de m
 if(va<0)notes.push("Tes dernières séances étaient très dures : une série de moins par exercice.");if(va>0)notes.push("Tes dernières séances étaient faciles : une série de plus par exercice.");
 if(ss.notes.length)notes.push("Adapté à ton profil : "+ss.notes.join(", ")+".");
 if(notes.length)h+=`<div class="banner">${notes.join("<br>")}</div>`;
-h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button><p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
+h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button>'+(isCustom()?`<button type="button" class="btn ghost addx" data-act="iedit" data-d="${d}">${IC_EDIT}Modifier la séance, les jours ou les séries</button>`:"")+'<p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
 const r=S.ratings[dateKey(d)],L=["Très facile","Facile","Correct","Dur","Épuisant"];
 h+=`<section class="card"><h3>Fin de séance</h3><p class="s mut">Comment c’était, globalement ? Ta réponse règle le volume des prochaines séances.</p><div class="rate">${[1,2,3,4,5].map(v=>`<button class="day" data-act="rate" data-v="${v}" aria-pressed="${r===v}" aria-label="${L[v-1]}" style="--rc:${RC[v-1]};--rci:${RCI[v-1]}"><i style="background:${RC[v-1]}"></i><b>${v}</b><span style="font-size:11px">${L[v-1]}</span></button>`).join("")}</div></section>`}
 h+=`<section class="card inst-av"><h3>Installe VYREKO</h3><p class="s mut">L’appli aura sa propre fenêtre et son icône, et se mettra à jour toute seule.</p><button class="btn pri" data-act="install">Installer l’appli</button></section>`;
@@ -739,7 +741,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="6 déc. 2026, 16 h 00";
+const VY_VER="7 déc. 2026, 9 h 45";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -979,7 +981,7 @@ Object.entries(C.ex||{}).forEach(([id,x])=>{if(/^u_/.test(id))EX[id]=exDef(x)});
 if(C.on)C.days.forEach((s,i)=>{T["c"+i]={c:1,n:esc(s.n),t:s.t||autoType({n:s.n,items:s.items.map(x=>({n:(C.ex[x.id]||{}).n||"",ref:(C.ex[x.id]||{}).ref}))}),e:s.items.map(x=>x.id).filter(id=>EX[id]),it:s.items}})}
 function restTxt(r){return r>=120&&r%30===0?(r%60?Math.floor(r/60)+" min 30":r/60+" min"):r+" s"}
 // --- Écran d'import ---
-const IC_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',IC_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+const IC_EDIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',IC_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',IC_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
 const IMP_EX="Lundi : Pecs / Triceps\nDéveloppé couché 4x8 repos 2 min\nDéveloppé incliné haltères 3x10\nÉcarté à la poulie 3x12\nDips 3x10\n\nMercredi : Dos / Biceps\nTractions 4x6\nRowing barre 4x8\nCurl marteau 3x12\n\nVendredi : Jambes\nSquat 4x6-8 repos 3 min\nPresse à cuisses 3x10\nLeg curl 3x12";
 function impInit(o){view.imp=Object.assign({tab:"texte",raw:"",draft:null,ocr:null,onboard:false,src:""},o||{})}
 function draftFromCustom(){const C=S.custom;return C.days.map(s=>({n:s.n,d:s.d,t:s.t||"",items:s.items.map(x=>{const e=C.ex[x.id]||{};return{n:e.n||"",ser:x.ser,reps:x.reps,rest:x.rest,kg:x.kg}})}))}
@@ -1017,7 +1019,8 @@ h+=`</div><aside class="col-side"><section class="card"><h3>Pour une lecture san
 return h}
 function goEd(){setTimeout(()=>{const e=$("#imp-ed");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)}
 function impField(t){const I=view.imp;if(!I||!I.draft)return;const art=t.closest("[data-si]");if(!art)return;const s=I.draft[+art.dataset.si];if(!s)return;const f=t.dataset.f;
-if(f==="n"||f==="d"||f==="t"){s[f]=f==="d"?+t.value:t.value;return}
+if(f==="d"){const old=s.d,nw=+t.value;if(old===nw)return;const o=I.draft.find(x=>x!==s&&x.d===nw);s.d=nw;if(o){o.d=old;document.querySelectorAll("#imp-ed [data-si]").forEach(a=>{const ss=I.draft[+a.dataset.si],sel=a.querySelector("select[data-f=d]");if(ss&&sel&&+sel.value!==ss.d)sel.value=ss.d});flash(`${o.n||"L’autre séance"} passe au ${JOURS[old].toLowerCase()}`)}return}
+if(f==="n"||f==="t"){s[f]=t.value;return}
 const row=t.closest("[data-xi]"),x=row&&s.items[+row.dataset.xi];if(!x)return;if(f==="xn")x.n=t.value;else{x[f]=t.value;x.guess=0}}
 function impRefresh(t){const I=view.imp;if(!I||!I.draft)return;const row=t.closest("[data-xi]"),art=t.closest("[data-si]");
 if(row&&art){const x=I.draft[+art.dataset.si].items[+row.dataset.xi];if(x)row.querySelector(".imp-m").innerHTML=nb(mlabel(x))}
@@ -1035,7 +1038,7 @@ ex[k]={n,ref:m?m.ref:null,hm:m&&m.hm?1:0,tm,g:m?EX[m.ref].g:guessG(ckey(n))};
 return{id:k,ser:Math.max(1,Math.min(10,parseInt(x.ser,10)||3)),reps:reps||(tm?"30 s":"10"),rest:isNaN(rs)?(parseInt(x.ser,10)===1?0:R0):Math.max(0,Math.min(600,rs)),kg:x.kg||null}})}});
 S.custom={on:1,_t:Date.now(),src:I.src||"main",raw:String(I.raw||"").slice(0,6000),days,ex};syncCustom();view.swap={};save();
 const ob=I.onboard;if(I.img)URL.revokeObjectURL(I.img);view.imp=null;
-if(ob){location.hash="affiner";window.scrollTo(0,0)}else{location.hash="entrainement";window.scrollTo(0,0);flash("Programme importé : ta nutrition suit tes séances")}}
+if(ob){location.hash="affiner";window.scrollTo(0,0)}else if(I.edit){location.hash="aujourdhui";window.scrollTo(0,0);flash("Programme modifié")}else{location.hash="entrainement";window.scrollTo(0,0);flash("Programme importé : ta nutrition suit tes séances")}}
 // --- Lecture des photos (OCR sur l'appareil, chargée seulement si besoin) ---
 let OCRWP=null;const OCRP={f:null};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("script"));document.head.appendChild(s)})}
@@ -1485,7 +1488,7 @@ else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v
 else if(a==="music-del"){S.profile.music="";S.profile._t=Date.now();save();render();flash("Playlist retirée")}
 else if(a==="inew"){if(view.imp&&view.imp.img)URL.revokeObjectURL(view.imp.img);impInit();if(location.hash==="#importer")render();else location.hash="importer";window.scrollTo(0,0)}
 else if(a==="ivy"){if(view.imp&&view.imp.img)URL.revokeObjectURL(view.imp.img);view.imp=null;view.pm="vyreko";location.hash="affiner";window.scrollTo(0,0)}
-else if(a==="iedit"){impInit({tab:"main",draft:draftFromCustom(),src:S.custom.src,raw:S.custom.raw||""});if(location.hash==="#importer")render();else location.hash="importer";window.scrollTo(0,0)}
+else if(a==="iedit"){impInit({tab:"main",edit:1,draft:draftFromCustom(),src:S.custom.src,raw:S.custom.raw||""});if(location.hash==="#importer")render();else location.hash="importer";window.scrollTo(0,0);const dd=b.dataset.d;if(dd!==undefined){setTimeout(()=>{const si=view.imp&&view.imp.draft?view.imp.draft.findIndex(s=>s.d===+dd):-1,el=si>=0&&$(`#imp-ed [data-si="${si}"]`);if(el){el.scrollIntoView({block:"start"});window.scrollBy(0,-12);el.classList.add("imp-focus");setTimeout(()=>el.classList.remove("imp-focus"),1600)}},150)}}
 else if(a==="ioff"){S.custom.on=0;S.custom._t=Date.now();syncCustom();view.swap={};save();render();flash("Retour au programme VYREKO. Ton programme importé reste de côté.")}
 else if(a==="ion"){S.custom.on=1;S.custom._t=Date.now();syncCustom();view.swap={};save();render();flash("Ton programme importé est de retour")}
 else if(a==="copy"){const data=JSON.stringify(S);const fb=()=>{$("#dz").innerHTML=`<p class="s">Copie ce texte et garde-le en lieu sûr :</p><textarea rows="4" readonly>${esc(data)}</textarea>`};
@@ -1496,7 +1499,7 @@ else if(a==="reset"){$("#dz").innerHTML=`<p class="s">Ton profil et ton suivi se
 else if(a==="reset2"){S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null};try{localStorage.removeItem(KEY)}catch(e){}view.mode=null;location.hash="";render();window.scrollTo(0,0)}
 });
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="rap-min"||t.id==="rap-ton"){const c=rapCfg();if(t.id==="rap-min")c.min=+t.value;else c.ton=t.value;rapSave(c);const e=$("#rap-ex");if(e)e.innerHTML=nb(rapExample(c));if(c.on){rapSay("Enregistrement…");rapSync().then(()=>{const c2=rapCfg();rapSay(c2.err?"Pas encore enregistré sur le serveur.":"Enregistré.")})}return}if(t.id==="imp-file"){runOCR(t.files&&t.files[0]);t.value="";return}if(t.dataset&&t.dataset.f&&t.closest("#imp-ed")){impField(t);impRefresh(t);return}if(t.dataset&&t.dataset.kg){const id=t.dataset.kg,lg=logOf(id);lg.kg=t.value.replace(",",".").trim();histSet(id,{kg:lg.kg||undefined,feel:lg.feel});save()}});
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q"){view.q=t.value;drawEx()}else if(t.id==="imp-txt"&&view.imp){view.imp.raw=t.value}else if(t.dataset&&t.dataset.f&&t.closest("#imp-ed"))impField(t)});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q"){view.q=t.value;drawEx()}else if(t.id==="imp-txt"&&view.imp){view.imp.raw=t.value}else if(t.dataset&&t.dataset.f&&t.dataset.f!=="d"&&t.closest("#imp-ed"))impField(t)});
 document.addEventListener("paste",ev=>{if(location.hash!=="#importer"||!view.imp)return;const it=[...((ev.clipboardData&&ev.clipboardData.items)||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!it)return;ev.preventDefault();runOCR(it.getAsFile())});
 ["dragover","dragleave","drop"].forEach(tp=>document.addEventListener(tp,ev=>{const z=ev.target.closest&&ev.target.closest("#imp-drop");if(!z)return;ev.preventDefault();z.classList.toggle("over",tp==="dragover");if(tp==="drop"){const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)runOCR(f)}}));
 document.addEventListener("submit",ev=>{if(ev.target.id==="af"){ev.preventDefault();submitAuth(ev.target);return}if(ev.target.id!=="pf")return;ev.preventDefault();const mode=ev.target.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():undefined};
