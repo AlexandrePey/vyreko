@@ -361,6 +361,9 @@ body.has-rest #app{padding-bottom:96px}
 .wbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:var(--sp-3)}.wbtn svg{width:20px;height:20px}
 .addx svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .imp-focus{box-shadow:0 0 0 2px var(--accent),0 0 30px rgb(var(--accent-rgb)/.35);transition:box-shadow .4s}
+.mvd-l{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.mvd-o{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--tap);padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font:500 var(--fs-sm) var(--font-ui);text-align:left;cursor:pointer}
+.mvd-o b{font-weight:700}.mvd-o span{color:var(--text-2);text-align:right}.mvd-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(var(--bg-rgb)/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -568,7 +571,9 @@ function niveau(p){const a={"0":0,"6m":1,"2a":2,"2a+":3}[p.exp]||0,b=Math.min(3,
 function hv(id){const e=EX[id];if(!e||!e.h)return null;const h=e.h,b=e.ref||id;if(b==="tirage"&&S.profile&&has("barre"))return Object.assign({},h,{n:"Tractions",x:"Prise large, monte le menton au-dessus de la barre, redescends bras tendus. Pas encore de traction complète : fais seulement la descente, en 5 s."});
 if(b==="facepull"&&S.profile&&has("elastiques"))return Object.assign({},h,{n:"Face pull à l’élastique",x:"Élastique accroché à hauteur de visage (dans une porte) : tire vers le front en écartant les mains, coudes hauts.",img:"g"});return h}
 function loaded(id,home){const e=EX[id];if(e&&e.c){if(home&&e.h)return HW.includes(e.ref)&&!!S.profile&&has("halteres");return !e.hm&&!e.tm}return !home||(HW.includes(e&&e.ref||id)&&S.profile&&has("halteres"))}
-function plan(){if(isCustom()){const w=Array(7).fill(null);S.custom.days.forEach((s,i)=>{if(T["c"+i])w[s.d]="c"+i});return w}const p=S.profile,ids=SPLIT[p.jours.length]||SPLIT[3],w=Array(7).fill(null);[...p.jours].sort((a,b)=>a-b).forEach((d,i)=>{w[d]=ids[i]});return w}
+function plan(){if(isCustom()){const w=Array(7).fill(null);S.custom.days.forEach((s,i)=>{if(T["c"+i])w[s.d]="c"+i});return w}const m=planMap(S.profile),w=Array(7).fill(null);Object.entries(m).forEach(([d,id])=>{w[+d]=id});return w}
+function planDefault(p){const ids=SPLIT[p.jours.length]||SPLIT[3],m={};[...p.jours].sort((a,b)=>a-b).forEach((d,i)=>{m[d]=ids[i]});return m}
+function planMap(p){const def=planDefault(p),pl=p.pl;if(!pl||typeof pl!=="object")return def;const k1=Object.keys(pl).sort().join(),k2=Object.keys(def).sort().join(),v1=Object.values(pl).sort().join(),v2=Object.values(def).sort().join();return k1===k2&&v1===v2?pl:def}
 function dtype(d){const s=plan()[d];return s?T[s].t:"repos"}
 function excluded(){const p=S.profile,x=new Set();(p.douleurs||[]).forEach(k=>PAIN[k]&&PAIN[k].x.forEach(i=>x.add(i)));if(p.eviter)x.add(p.eviter);return x}
 function session(sid,dk){if(T[sid].c)return{list:withExtras(applySwaps(T[sid].e.slice(),dk),sid,dk),notes:[]};const ex=excluded(),out=[],notes=[];
@@ -650,7 +655,7 @@ const notes=[];if(deload()&&!s.c)notes.push("Semaine allégée : une série de m
 if(va<0)notes.push("Tes dernières séances étaient très dures : une série de moins par exercice.");if(va>0)notes.push("Tes dernières séances étaient faciles : une série de plus par exercice.");
 if(ss.notes.length)notes.push("Adapté à ton profil : "+ss.notes.join(", ")+".");
 if(notes.length)h+=`<div class="banner">${notes.join("<br>")}</div>`;
-h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button>'+(isCustom()?`<button type="button" class="btn ghost addx" data-act="iedit" data-d="${d}">${IC_EDIT}Modifier la séance, les jours ou les séries</button>`:"")+'<p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
+h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button><button type="button" class="btn ghost addx" data-act="mvd-open">'+IC_CAL+'Changer de jour</button>'+(isCustom()?`<button type="button" class="btn ghost addx" data-act="iedit" data-d="${d}">${IC_EDIT}Modifier la séance, les jours ou les séries</button>`:"")+'<p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
 const r=S.ratings[dateKey(d)],L=["Très facile","Facile","Correct","Dur","Épuisant"];
 h+=`<section class="card"><h3>Fin de séance</h3><p class="s mut">Comment c’était, globalement ? Ta réponse règle le volume des prochaines séances.</p><div class="rate">${[1,2,3,4,5].map(v=>`<button class="day" data-act="rate" data-v="${v}" aria-pressed="${r===v}" aria-label="${L[v-1]}" style="--rc:${RC[v-1]};--rci:${RCI[v-1]}"><i style="background:${RC[v-1]}"></i><b>${v}</b><span style="font-size:11px">${L[v-1]}</span></button>`).join("")}</div></section>`}
 h+=`<section class="card inst-av"><h3>Installe VYREKO</h3><p class="s mut">L’appli aura sa propre fenêtre et son icône, et se mettra à jour toute seule.</p><button class="btn pri" data-act="install">Installer l’appli</button></section>`;
@@ -741,7 +746,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="7 déc. 2026, 9 h 45";
+const VY_VER="7 déc. 2026, 10 h 00";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -1361,6 +1366,16 @@ if(k==="legende")for(let i=FX.sp.length-1;i>=0;i--){const s=FX.sp[i];s.l-=dt*1.1
 // parasites d'écran à Néo-Tokyo
 if(k==="neo"){FX.next-=dt;if(FX.next<=0){FX.glitch=frnd(.12,.25);FX.next=frnd(3,7)}if(FX.glitch>0){FX.glitch-=dt;for(let j=0;j<3;j++){c.globalAlpha=frnd(.1,.24);c.fillStyle=fpick(["#05D9E8","#FF2A6D","#F2E52B"]);c.fillRect(0,frnd(0,H),W,frnd(2,14))}}}
 c.globalAlpha=1}
+// ===== Changer une séance de jour : échange avec la séance du jour choisi, ou déplacement sur un jour de repos =====
+const IC_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>';
+function sesName(sid){if(!sid)return "";if(isCustom()){const i=+String(sid).slice(1),s=S.custom.days[i];return s?s.n:""}return T[sid]?T[sid].n:""}
+function dayMoveSheet(){const from=view.day,w=plan(),sid=w[from];if(!sid)return;const el=$("#isheet");if(!el)return;el.dataset.mode="mvd";el.setAttribute("aria-label","Changer le jour de la séance");
+el.querySelector(".is-panel").innerHTML=nb(`<p class="pad-t">Déplacer : ${esc(sesName(sid))}</p><p class="s mut" style="margin:4px 0 12px">Choisis le nouveau jour. Si une séance y est déjà prévue, les deux échangent leur place.</p>
+<div class="mvd-l">${JOURS.map((j,i)=>i===from?"":`<button type="button" class="mvd-o" data-act="mvd" data-to="${i}"><b>${j}</b><span>${w[i]?esc(sesName(w[i]))+" : échange":"Repos : la séance y va"}</span></button>`).join("")}</div>`);el.hidden=false}
+function dayMove(from,to){if(from===to)return;const w=plan(),a=w[from],b=w[to];if(!a)return;const na=sesName(a),nb2=sesName(b);
+if(isCustom()){const C=S.custom,sa=C.days.find(s=>s.d===from),sb=C.days.find(s=>s.d===to);if(!sa)return;sa.d=to;if(sb)sb.d=from;C.days.sort((x,y)=>x.d-y.d);C._t=Date.now();syncCustom()}
+else{const p=S.profile,m=Object.assign({},planMap(p));if(b){m[from]=b;m[to]=a}else{delete m[from];m[to]=a;p.jours=Object.keys(m).map(Number).sort((x,y)=>x-y)}p.pl=m;p._t=Date.now()}
+view.swap={};view.day=to;save();closeSheet();render();window.scrollTo(0,0);flash(b?`${na} passe au ${WD[to]}, ${nb2} au ${WD[from]}`:`${na} passe au ${WD[to]}`)}
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";applyAccent();
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -1483,6 +1498,8 @@ else if(a==="chrono-tg"){const k=b.dataset.k;S.settings[k]=S.settings[k]===false
 else if(a==="rap-rep"){const c=rapCfg();c.rep=c.rep===false;rapSave(c);b.setAttribute("aria-pressed",c.rep);if(!c.rep)restUnserver()}
 else if(a==="rap-rem"){const c=rapCfg();c.rem=c.rem===false;rapSave(c);b.setAttribute("aria-pressed",c.rem);rapSyncSoon()}
 else if(a==="fx-tg"){S.settings.fx=S.settings.fx===false;save();b.setAttribute("aria-pressed",S.settings.fx);fxSync()}
+else if(a==="mvd-open"){dayMoveSheet()}
+else if(a==="mvd"){dayMove(view.day,+b.dataset.to)}
 else if(a==="accent"){if(!S.profile)return;const c=b.dataset.c,L=ACCENTS.find(x=>x[0]===c),A=AMBS.find(x=>x[0]===c);if(!L&&!A)return;S.profile.couleur=c;S.profile._t=Date.now();save();render();flash(A?"Ambiance "+A[1]+" appliquée":"Couleur "+L[1].toLowerCase()+" appliquée")}
 else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v);if(v&&!u){$("#e-music").textContent="Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://";return}S.profile.music=u||"";S.profile._t=Date.now();save();render();flash(u?`Playlist ${musicSvc(u)} enregistrée : le bouton Ma musique l’ouvrira`:"Lien retiré")}
 else if(a==="music-del"){S.profile.music="";S.profile._t=Date.now();save();render();flash("Playlist retirée")}
