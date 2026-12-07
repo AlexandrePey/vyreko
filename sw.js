@@ -2,7 +2,7 @@
    Pages, styles et scripts : le réseau d'abord (la dernière version à chaque ouverture), la copie locale si hors connexion.
    Images et polices : la copie locale d'abord, rafraîchie en arrière-plan.
    Module de lecture des photos (lib/ocr) : téléchargé à la première utilisation, puis gardé. */
-const CACHE = "vyreko-v16";
+const CACHE = "vyreko-v17";
 const CORE = ["./", "./index.html", "./ds.css", "./manifest.webmanifest", "./lib/supabase.js", "./fonts/inter.woff2", "./fonts/space-grotesk.woff2",
   "./brand/vyreko-horizontal-fond-sombre.png", "./brand/vyreko-monogramme.png", "./brand/intro-nom.png", "./brand/intro-slogan.png", "./brand/vyreko-icone-192.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); });

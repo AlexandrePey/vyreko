@@ -364,6 +364,15 @@ body.has-rest #app{padding-bottom:96px}
 .mvd-l{display:grid;gap:8px;max-height:60vh;overflow:auto}
 .mvd-o{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--tap);padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font:500 var(--fs-sm) var(--font-ui);text-align:left;cursor:pointer}
 .mvd-o b{font-weight:700}.mvd-o span{color:var(--text-2);text-align:right}.mvd-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dmv-bar{display:flex;justify-content:flex-end;margin:calc(var(--sp-5)*-1 + 6px) 0 var(--sp-4)}
+.dmv-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:rgb(var(--card-rgb)/.6);color:var(--text-2);font:600 var(--fs-xs,12px) var(--font-ui);cursor:pointer}
+.dmv-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dmv-help{display:flex;align-items:center;gap:10px;margin:calc(var(--sp-5)*-1 + 6px) 0 var(--sp-4);padding:10px 12px;border-radius:var(--r-md);background:rgb(var(--accent-rgb)/.14);border:1px solid rgb(var(--accent-rgb)/.45)}
+.dmv-help p{margin:0;flex:1;font-size:var(--fs-sm);color:var(--text)}
+.days.dmv-on .day{border-style:dashed;border-color:rgb(var(--accent-rgb)/.5)}.days.dmv-on .day.has{border-style:solid;border-color:var(--accent)}
+.days.dmv-on .day.from{background:var(--accent);color:var(--on-accent);transform:translateY(-4px) scale(1.06);box-shadow:0 10px 24px rgb(var(--accent-rgb)/.45);transition:transform .2s var(--ease)}
+.days.dmv-on .day.from i{background:var(--on-accent)!important}
+.days .day{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ptabs-w{position:sticky;top:0;z-index:6;margin:var(--sp-5) -16px 0;padding:8px 16px}
 .ptabs-w.stuck{padding-top:calc(env(safe-area-inset-top) + 8px);background:rgb(var(--bg-rgb)/.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .ptabs{margin:0}.seg>[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}.ptabs [role=tab]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -616,7 +625,11 @@ if(side==="h"&&NOH.includes(b))return `<div class="demo none"><p class="s mut">P
 const w=side==="h"&&HW.includes(b)?(has("halteres")?"Avec tes haltères, comme sur la photo.":"Sur la photo il y a une charge : chez toi, poids du corps, sac à dos ou bouteilles."):"";
 return `<div class="demo" role="img" aria-label="${name} : les deux positions du mouvement"><img src="img/${b}-${side}-0.jpg" alt="" loading="lazy"><img src="img/${b}-${side}-1.jpg" alt="" loading="lazy"><span class="pos">Position 1</span><span class="pos end">Position 2</span></div>${w?`<p class="note">${w}</p>`:""}${vid(name)}`}
 function thumb(id,home){const e=EX[id],b=e.alt&&!home?id:e.ref||id;if(e.c&&!e.ref)return"";if(e.np&&!home)return"";const side=home?(hv(id).img||"h"):e.hm?"h":"g";if(side==="h"&&NOH.includes(b))return"";return `img/${b}-${side}-1.jpg`}
-function dayRow(sel,act){return `<div class="days">${JOURS.map((j,i)=>`<button class="day" data-act="${act}" data-d="${i}" aria-pressed="${i===sel}" aria-label="${j}${i===today?", aujourd’hui":""}"><span>${i===today?"<u>"+j[0]+"</u>":j[0]}</span><i class="t-${dtype(i)}"></i></button>`).join("")}</div>`}
+function dayRow(sel,act){const mv=act==="day"&&view.dmv,w=mv?plan():null;
+const row=`<div class="days${mv?" dmv-on":""}">${JOURS.map((j,i)=>`<button class="day${mv&&w[i]?" has":""}${mv&&view.dmv.from===i?" from":""}" data-act="${mv?"dmv":act}" data-d="${i}" aria-pressed="${mv?view.dmv.from===i:i===sel}" aria-label="${j}${i===today?", aujourd’hui":""}${mv?(w[i]?" : "+sesName(w[i]):" : repos"):""}"><span>${i===today?"<u>"+j[0]+"</u>":j[0]}</span><i class="t-${dtype(i)}"></i></button>`).join("")}</div>`;
+if(act!=="day")return row;
+if(!mv)return row+`<div class="dmv-bar"><button type="button" class="dmv-btn" data-act="dmv-on">${IC_CAL}Déplacer une séance</button></div>`;
+const f=view.dmv.from;return row+`<div class="dmv-help" role="status"><p>${f===undefined?"Touche le jour de la séance à déplacer.":`Touche le nouveau jour pour <b>${esc(sesName(w[f]))}</b>. Si une séance y est déjà, elles échangent leur place.`}</p><button type="button" class="dmv-btn" data-act="dmv-off">Annuler</button></div>`}
 function macros(n,noK){const P=n.pr*4/n.k*100,G=n.gl*4/n.k*100,L=n.li*9/n.k*100;
 return `<div class="macros"${noK?' style="grid-template-columns:repeat(3,minmax(0,1fr))"':""}>${noK?"":`<div class="m"><b>${fmt(n.k)}</b><span>kcal</span></div>`}<div class="m"><b>${n.pr} g</b><span><i style="background:var(--accent)"></i>protéines</span></div><div class="m"><b>${n.gl} g</b><span><i style="background:var(--accent-2)"></i>glucides</span></div><div class="m"><b>${n.li} g</b><span><i style="background:var(--text)"></i>lipides</span></div></div>
 <div class="bar" aria-hidden="true"><i style="width:${P.toFixed(1)}%;background:var(--accent)"></i><i style="width:${G.toFixed(1)}%;background:var(--accent-2)"></i><i style="width:${L.toFixed(1)}%;background:var(--text)"></i></div>`}
@@ -746,7 +759,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="7 déc. 2026, 10 h 00";
+const VY_VER="7 déc. 2026, 10 h 15";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -1376,6 +1389,11 @@ function dayMove(from,to){if(from===to)return;const w=plan(),a=w[from],b=w[to];i
 if(isCustom()){const C=S.custom,sa=C.days.find(s=>s.d===from),sb=C.days.find(s=>s.d===to);if(!sa)return;sa.d=to;if(sb)sb.d=from;C.days.sort((x,y)=>x.d-y.d);C._t=Date.now();syncCustom()}
 else{const p=S.profile,m=Object.assign({},planMap(p));if(b){m[from]=b;m[to]=a}else{delete m[from];m[to]=a;p.jours=Object.keys(m).map(Number).sort((x,y)=>x-y)}p.pl=m;p._t=Date.now()}
 view.swap={};view.day=to;save();closeSheet();render();window.scrollTo(0,0);flash(b?`${na} passe au ${WD[to]}, ${nb2} au ${WD[from]}`:`${na} passe au ${WD[to]}`)}
+// appui long sur un jour de la rangée : on prend la séance pour la déplacer
+let __lpT=0,__lpDone=false,__lpXY=null;
+document.addEventListener("pointerdown",ev=>{const b=ev.target.closest&&ev.target.closest('.days [data-act="day"]');if(!b)return;__lpDone=false;__lpXY=[ev.clientX,ev.clientY];clearTimeout(__lpT);__lpT=setTimeout(()=>{const d=+b.dataset.d;if(!plan()[d])return;__lpDone=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}view.dmv={from:d};render()},450)},{passive:true});
+["pointerup","pointercancel","pointerleave"].forEach(t=>document.addEventListener(t,()=>clearTimeout(__lpT),{passive:true}));
+document.addEventListener("pointermove",ev=>{if(__lpXY&&Math.hypot(ev.clientX-__lpXY[0],ev.clientY-__lpXY[1])>10)clearTimeout(__lpT)},{passive:true});
 function render(){const m=$("#app"),nav=$("nav.tabs"),h=location.hash.slice(1);let out,cur="";applyAccent();
 if(ACC.on&&(!ACC.ready||ACC.recovery||(!ACC.user&&!ACC.local))){nav.hidden=true;document.body.classList.add("nonav");m.innerHTML=ACC.ready||ACC.recovery?nb(rAuth()):"";return}
 if(!S.profile){out=formHTML("step1");nav.hidden=true}
@@ -1420,7 +1438,7 @@ try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();let done=fa
 if(actx.state==="running")go();else{actx.resume().then(go,()=>{});setTimeout(go,260)}}catch(e){}}
 function endIntro(){clearTimeout(introT);const el=$("#intro");if(!el)return;const was=!el.hidden;el.classList.remove("play");el.hidden=true;el.setAttribute("aria-hidden","true");if(was)setTimeout(()=>openSheet(false),400)}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=+b.dataset.d;
-if(a==="day"){view.day=d;view.swap={};render()}
+if(a==="day"){if(__lpDone){__lpDone=false;return}view.day=d;view.swap={};render()}
 else if(a==="intro-skip"){endIntro()}
 else if(a==="intro-sound"){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}playIntro(true)}
 else if(a==="setg"){const k=b.dataset.k;S.settings[k]=!S.settings[k];save();b.setAttribute("aria-pressed",S.settings[k])}
@@ -1500,6 +1518,9 @@ else if(a==="rap-rem"){const c=rapCfg();c.rem=c.rem===false;rapSave(c);b.setAttr
 else if(a==="fx-tg"){S.settings.fx=S.settings.fx===false;save();b.setAttribute("aria-pressed",S.settings.fx);fxSync()}
 else if(a==="mvd-open"){dayMoveSheet()}
 else if(a==="mvd"){dayMove(view.day,+b.dataset.to)}
+else if(a==="dmv-on"){view.dmv={};render()}
+else if(a==="dmv-off"){view.dmv=null;render()}
+else if(a==="dmv"){const i=+b.dataset.d,w=plan(),f=view.dmv&&view.dmv.from;if(f===undefined||f===null){if(!w[i]){flash("Pas de séance ce jour-là : touche un jour avec une séance");return}view.dmv={from:i};render()}else if(i===f){view.dmv={};render()}else{view.dmv=null;dayMove(f,i)}}
 else if(a==="accent"){if(!S.profile)return;const c=b.dataset.c,L=ACCENTS.find(x=>x[0]===c),A=AMBS.find(x=>x[0]===c);if(!L&&!A)return;S.profile.couleur=c;S.profile._t=Date.now();save();render();flash(A?"Ambiance "+A[1]+" appliquée":"Couleur "+L[1].toLowerCase()+" appliquée")}
 else if(a==="music-save"){const v=($("#f-music").value||"").trim(),u=normMusic(v);if(v&&!u){$("#e-music").textContent="Ce lien n’est pas reconnu. Copie le lien de partage de ta playlist : il commence par https://";return}S.profile.music=u||"";S.profile._t=Date.now();save();render();flash(u?`Playlist ${musicSvc(u)} enregistrée : le bouton Ma musique l’ouvrira`:"Lien retiré")}
 else if(a==="music-del"){S.profile.music="";S.profile._t=Date.now();save();render();flash("Playlist retirée")}
@@ -1529,9 +1550,9 @@ p._t=Date.now();const first=!S.profile;S.profile=p;if(first)S.start=TODAY;view.m
 if(mode==="step1"){if(perso&&!isCustom()){impInit({onboard:true});location.hash="importer"}else location.hash="affiner";window.scrollTo(0,0)}
 else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("Programme ajusté à ton profil")}
 else{render();flash("Profil enregistré, programme mis à jour")}});
-window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{view.dmv=null;render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet();restPopClose()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
-syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet,fxBurst,FX};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
+syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet,fxBurst,FX,plan};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user){pullState();rapSyncSoon()}else if(ACC.pending)pushState()});
 }
