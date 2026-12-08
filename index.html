@@ -362,6 +362,9 @@ body.has-rest #app{padding-bottom:96px}
 .addx svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .imp-focus{box-shadow:0 0 0 2px var(--accent),0 0 30px rgb(var(--accent-rgb)/.35);transition:box-shadow .4s}
 .mvd-l{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.fin-btn{width:100%;margin-top:var(--sp-4);display:inline-flex;align-items:center;justify-content:center;gap:8px}.fin-btn svg,.fin-done svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fin-done{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:var(--sp-4);padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border)}.fin-done p{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--fs-sm)}.fin-done svg{color:var(--accent)}
+.fin-l{display:grid;gap:8px;max-height:45vh;overflow:auto}.fin-o{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);font-size:var(--fs-sm)}.fin-o span{color:var(--text-2);text-align:right;white-space:nowrap}
 .mvd-o{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--tap);padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-2);color:var(--text);font:500 var(--fs-sm) var(--font-ui);text-align:left;cursor:pointer}
 .mvd-o b{font-weight:700}.mvd-o span{color:var(--text-2);text-align:right}.mvd-o:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dmv-bar{display:flex;justify-content:flex-end;margin:calc(var(--sp-5)*-1 + 6px) 0 var(--sp-4)}
@@ -677,10 +680,18 @@ if(ss.notes.length)notes.push("Adapté à ton profil : "+ss.notes.join(", ")+"."
 if(notes.length)h+=`<div class="banner">${notes.join("<br>")}</div>`;
 h+='<div class="cols"><div class="col-main">'+ss.list.map((id,i)=>exCard(id,i,d)).join("")+'<button class="btn addx" data-act="adx">'+IC_PLUS2+'Ajouter un exercice</button><button type="button" class="btn ghost addx" data-act="mvd-open">'+IC_CAL+'Changer de jour</button>'+(isCustom()?`<button type="button" class="btn ghost addx" data-act="iedit" data-d="${d}">${IC_EDIT}Modifier la séance, les jours ou les séries</button>`:"")+'<p class="note">Une douleur vive pendant un exercice : arrête-le et passe au suivant.</p></div><aside class="col-side">';
 const r=S.ratings[dateKey(d)],L=["Très facile","Facile","Correct","Dur","Épuisant"];
-h+=`<section class="card"><h3>Fin de séance</h3><p class="s mut">Comment c’était, globalement ? Ta réponse règle le volume des prochaines séances.</p><div class="rate">${[1,2,3,4,5].map(v=>`<button class="day" data-act="rate" data-v="${v}" aria-pressed="${r===v}" aria-label="${L[v-1]}" style="--rc:${RC[v-1]};--rci:${RCI[v-1]}"><i style="background:${RC[v-1]}"></i><b>${v}</b><span style="font-size:11px">${L[v-1]}</span></button>`).join("")}</div></section>`}
+h+=`<section class="card"><h3>Fin de séance</h3><p class="s mut">Comment c’était, globalement ? Ta réponse règle le volume des prochaines séances.</p><div class="rate">${[1,2,3,4,5].map(v=>`<button class="day" data-act="rate" data-v="${v}" aria-pressed="${r===v}" aria-label="${L[v-1]}" style="--rc:${RC[v-1]};--rci:${RCI[v-1]}"><i style="background:${RC[v-1]}"></i><b>${v}</b><span style="font-size:11px">${L[v-1]}</span></button>`).join("")}</div>${finBlock(d)}</section>`}
 h+=`<section class="card inst-av"><h3>Installe VYREKO</h3><p class="s mut">L’appli aura sa propre fenêtre et son icône, et se mettra à jour toute seule.</p><button class="btn pri" data-act="install">Installer l’appli</button></section>`;
 if(!p.complet)h+=`<section class="card"><h3>Affine ton programme</h3><p class="s mut">Deux minutes : douleurs, matériel, métier, santé. Le programme et la nutrition s’adaptent.</p><a class="btn pri" href="#affiner">Compléter mon profil</a></section>`;
 return h+`<section class="card" style="margin-top:var(--sp-5)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Ton assiette ${d===today?"du jour":"du "+JOURS[d].toLowerCase()}</h3><button class="link" data-act="gonut" data-d="${d}">Voir les repas</button></div><p class="s mut" style="margin:2px 0 12px">${TXT[n.t]}</p>${macros(n)}</section>`+(sid?"</aside></div>":"")}
+function finLeft(d){const sid=plan()[d];if(!sid)return[];const k=dateKey(d),L=S.logs[k]||{};return session(sid,k).list.map((id,i)=>{const home=isHome(id),ser=dose(id,i,home,sid).ser,dn=Math.min((L[id]||{}).done||0,ser);return{id,n:home?hv(id).n:EX[id].n,ser,dn}}).filter(x=>x.dn<x.ser)}
+function finBlock(d){const k=dateKey(d),f=(S.fin||{})[k];if(f){const n=(f.left||[]).length;return `<div class="fin-done"><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Séance terminée</b>${n?`<span class="mut">, ${n} exercice${n>1?"s":""} non terminé${n>1?"s":""}</span>`:`<span class="mut">, tout est fait</span>`}</span></p><button type="button" class="link" data-act="fin-undo">Rouvrir</button></div>`}
+if(k>TODAY)return "";return `<button type="button" class="btn pri fin-btn" data-act="fin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Séance terminée</button>`}
+function finSet(left){const k=dateKey(view.day);S.fin=S.fin||{};S.fin[k]={t:Date.now(),left:left.map(x=>x.id)};save();render();flash(S.ratings[k]?"Séance terminée. Bien joué.":"Séance terminée. Dis-moi comment c’était, juste au-dessus.")}
+function finSheet(){const left=finLeft(view.day);if(!left.length){finSet([]);return}const el=$("#isheet");if(!el)return;el.dataset.mode="fin";el.setAttribute("aria-label","Terminer la séance");
+el.querySelector(".is-panel").innerHTML=nb(`<p class="pad-t">Il te reste ${left.length>1?left.length+" exercices":"un exercice"}</p><p class="s mut" style="margin:4px 0 12px">${left.length>1?"Ils ne sont pas terminés":"Il n’est pas terminé"} :</p>
+<div class="fin-l">${left.map(x=>`<div class="fin-o"><b>${esc(x.n)}</b><span>${x.dn?`${x.dn} série${x.dn>1?"s":""} sur ${x.ser}`:`pas commencé`}</span></div>`).join("")}</div>
+<p class="s" style="margin:16px 0 12px">Confirmer la fin de séance ?</p><button type="button" class="btn pri" data-act="fin-ok" style="width:100%">Oui, terminer la séance</button><button type="button" class="btn ghost" data-act="is-close" style="width:100%;margin-top:8px">Reprendre la séance</button>`);el.hidden=false;const ok=el.querySelector("[data-act=fin-ok]");if(ok)ok.focus()}
 function rTrain(sub){const p=S.profile,w=plan(),dur=p.duree===75?"1 h 15 et plus":p.duree===60?"1 h":p.duree+" min";
 const seg=`<div class="seg" role="navigation" aria-label="Entraînement"><a href="#entrainement"${sub==="semaine"?' aria-current="page"':""}>Ma semaine</a><a href="#exercices"${sub==="ex"?' aria-current="page"':""}>Exercices</a></div>`;
 if(sub==="ex"){const groups=["Tous",...new Set(Object.values(EX).filter(e=>!e.c&&!e.alt).map(e=>e.g))];
@@ -766,7 +777,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="7 déc. 2026, mise à jour bras";
+const VY_VER="8 déc. 2026, fin de séance";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -820,7 +831,7 @@ if(lp&&rp)o.profile=(rp._t||0)>(lp._t||0)?Object.assign({},rp,{sante:lp.sante||[
 o.logs={};const dl=new Set([...Object.keys(R.logs||{}),...Object.keys(L.logs||{})]);
 dl.forEach(d=>{const a=(R.logs||{})[d]||{},b=(L.logs||{})[d]||{},m={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(id=>{const x=a[id],y=b[id];m[id]=!x?y:!y?x:((y.done||0)>=(x.done||0)?Object.assign({},x,y):Object.assign({},y,x))});o.logs[d]=m});
 o.hist={};new Set([...Object.keys(R.hist||{}),...Object.keys(L.hist||{})]).forEach(id=>{const by={};((R.hist||{})[id]||[]).forEach(e=>by[e.d]=e);((L.hist||{})[id]||[]).forEach(e=>by[e.d]=Object.assign({},by[e.d]||{},e));o.hist[id]=Object.values(by).sort((a,b)=>a.d<b.d?-1:1).slice(-6)});
-o.ratings=Object.assign({},R.ratings||{},L.ratings||{});
+o.ratings=Object.assign({},R.ratings||{},L.ratings||{});o.fin=Object.assign({},R.fin||{},L.fin||{});
 const wb={};(R.weights||[]).forEach(w=>wb[w.d]=w);(L.weights||[]).forEach(w=>wb[w.d]=w);o.weights=Object.values(wb).sort((a,b)=>a.d<b.d?-1:1);
 const st=[R.start,L.start].filter(Boolean).sort();o.start=st[0]||null;
 if((R.lastAdj||"")>(L.lastAdj||"")){o.kcalAdj=R.kcalAdj||0;o.lastAdj=R.lastAdj}else{o.kcalAdj=L.kcalAdj||0;o.lastAdj=L.lastAdj||null}
@@ -1537,6 +1548,9 @@ else if(a==="rap-rep"){const c=rapCfg();c.rep=c.rep===false;rapSave(c);b.setAttr
 else if(a==="rap-rem"){const c=rapCfg();c.rem=c.rem===false;rapSave(c);b.setAttribute("aria-pressed",c.rem);rapSyncSoon()}
 else if(a==="fx-tg"){S.settings.fx=S.settings.fx===false;save();b.setAttribute("aria-pressed",S.settings.fx);fxSync()}
 else if(a==="mvd-open"){dayMoveSheet()}
+else if(a==="fin"){finSheet()}
+else if(a==="fin-ok"){const left=finLeft(view.day);closeSheet();finSet(left)}
+else if(a==="fin-undo"){const k=dateKey(view.day);if(S.fin&&S.fin[k]){S.fin[k]=null;save();render();flash("Séance rouverte")}}
 else if(a==="mvd"){dayMove(view.day,+b.dataset.to)}
 else if(a==="dmv-on"){view.dmv={};render()}
 else if(a==="dmv-off"){view.dmv=null;render()}
