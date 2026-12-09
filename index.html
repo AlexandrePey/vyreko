@@ -275,6 +275,14 @@ nav.tabs .side-install{display:none}
 .exb .swap{justify-content:center}
 .swn{font-size:13px;color:var(--text-2);margin:8px 0 0}.swn .link{font-size:13px;padding:0;margin-left:4px}
 .alts{display:grid;gap:8px}
+.adx-s{display:block;margin:0 0 14px}.adx-s input{width:100%;font-size:16px;padding:13px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text)}.adx-s input:focus{outline:none;border-color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.adx-l{margin:4px 0 6px;font-size:13px;color:var(--text-2)}.adx-seg{margin:0 0 10px;flex-wrap:wrap}
+.adx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.adx-c{display:flex;flex-direction:column;gap:3px;text-align:left;padding:0 0 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;overflow:hidden;touch-action:manipulation}
+.adx-i{display:grid;place-items:center;aspect-ratio:4/3;background:var(--surface);margin-bottom:6px}.adx-i img{width:100%;height:100%;object-fit:cover}.adx-i svg{width:30px;height:30px;stroke:var(--text-2);fill:none;stroke-width:1.6}
+.adx-c b{font:600 14px/1.25 var(--font-display);padding:0 10px}.adx-c>span:last-child{font-size:12px;color:var(--text-2);padding:0 10px}
+.adx-c:hover,.adx-c:active{border-color:var(--accent);background:var(--accent-bg)}
 .altb{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;touch-action:manipulation}
 .altb>img,.altb>i{flex:none;width:72px;height:54px;border-radius:var(--r-sm);object-fit:cover;background:var(--surface);display:grid;place-items:center}.altb>i svg{width:24px;height:24px;stroke:var(--text-2);fill:none;stroke-width:1.6}.altt{display:flex;flex-direction:column;gap:2px;min-width:0}.altb b{font:600 var(--fs-md) var(--font-display)}.altt>span{font-size:13px;color:var(--text-2)}
 .altb:hover,.altb:active{border-color:var(--accent);background:var(--accent-bg)}
@@ -600,7 +608,7 @@ const r=(REP[id]||REP[EX[id].ref]||[]).find(c=>!ex.has(c)&&!out.includes(c)&&!T[
 if(r){out.push(r);notes.push(`${EX[id].n} remplacé par ${EX[r].n.toLowerCase()}`)}else notes.push(`${EX[id].n} retiré`)}
 const n=NB[S.profile.duree]||6,list=out.slice(0,n);
 for(const c of EXTRA[T[sid].t]){if(list.length>=n)break;if(!ex.has(c)&&!list.includes(c))list.push(c)}
-const pg=S.profile.prio;if(pg&&!list.some(id=>EX[id].g===pg)&&(T[sid].t==="full"||T[sid].t===(LOWER.includes(pg)?"bas":"haut"))){const c=Object.keys(EX).find(id=>{const e=EX[id];return e.g===pg&&!e.alt&&!e.c&&!ex.has(id)});if(c)list.push(c)}
+const pg=S.profile.prio;if(pg&&!list.some(id=>EX[id].g===pg)&&!(sid==="pu"&&["Dos","Biceps","Avant-bras"].includes(pg))&&!(sid==="pl"&&["Pecs","Épaules","Triceps"].includes(pg))&&(T[sid].t==="full"||T[sid].t===(LOWER.includes(pg)?"bas":"haut"))){const c=Object.keys(EX).find(id=>{const e=EX[id];return e.g===pg&&!e.alt&&!e.c&&!ex.has(id)});if(c)list.push(c)}
 return{list:withExtras(applySwaps(list,dk),sid,dk),notes}}
 function weekIdx(){const m=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};return Math.max(1,Math.round((m(new Date())-m(new Date((S.start||TODAY)+"T12:00:00")))/(7*864e5))+1)}
 const deload=()=>weekIdx()%5===0;
@@ -645,7 +653,7 @@ return `<div class="macros"${noK?' style="grid-template-columns:repeat(3,minmax(
 <div class="bar" aria-hidden="true"><i style="width:${P.toFixed(1)}%;background:var(--accent)"></i><i style="width:${G.toFixed(1)}%;background:var(--accent-2)"></i><i style="width:${L.toFixed(1)}%;background:var(--text)"></i></div>`}
 function isHome(id){if(EX[id]&&!EX[id].h)return false;const m=view.mode==="maison";return view.swap[id]?!m:m}
 function exCard(id,i,d){const e=EX[id],sid=plan()[d],home=isHome(id),v=home?hv(id):null,ds=dose(id,i,home,sid),lg=(S.logs[dateKey(d)]||{})[id]||{},done=lg.done||0,pv=prev(id),adv=advice(id,home),nm=home?v.n:e.n,th=thumb(id,home),bare=e.c&&!e.ref,swo=swapOf(id,dateKey(d)),xo=extraOf(id,sid,dateKey(d));
-const info=home?`${demo(id,true)}<p>${v.x}</p><p class="note">Plus dur : ${v.p}</p><p class="note">Remplace en salle : ${e.n}.</p>`:bare?`<p class="s mut" style="margin-top:0">Exercice de ton programme : pas encore de photo ni de fiche dans VYREKO.</p>${vid(e.n)}`:`${demo(id,false)}${e.eq?`<p><b>${e.eq}.</b> ${e.r}</p>`:""}<p>${e.x}</p>${e.h?`<p class="note">Sans matériel : ${hv(id).n}.</p>`:""}`;
+const info=home?`${demo(id,true)}<p>${v.x}</p><p class="note">Plus dur : ${v.p}</p><p class="note">Remplace en salle : ${e.n}.</p>`:bare?`<p class="s mut" style="margin-top:0">${e.ux?"Exercice ajouté par toi":"Exercice de ton programme"} : pas encore de photo ni de fiche dans VYREKO.</p>${vid(e.n)}`:`${demo(id,false)}${e.eq?`<p><b>${e.eq}.</b> ${e.r}</p>`:""}<p>${e.x}</p>${e.h?`<p class="note">Sans matériel : ${hv(id).n}.</p>`:""}`;
 return `<article class="card"><div class="ex"><button class="thumb" data-act="open" aria-label="${bare?"Voir des vidéos de":"Voir la démo de"} ${nm}">${th?`<img src="${th}" alt="" loading="lazy">`:IC.dumb}</button><div><h3>${nm}</h3><p class="dose"><b>${ds.txt}</b>${ds.rest?`<span>repos ${restTxt(ds.rest)}</span>`:""}</p></div>
 <div class="exb">${e.h?`<button class="swap" data-act="swap" data-id="${id}" aria-label="Passer à la version ${home?"salle":"maison"}">${IC.swap}${home?"Salle":"Maison"}</button>`:""}${home||xo?"":`<button class="swap" data-act="chg" data-id="${id}" aria-label="Changer ${nm} pour un exercice équivalent">${IC_CHG}Changer</button>`}</div></div>
 ${xo?`<p class="swn">${xo.day?"Ajouté à cette séance.":"Ajouté à chaque séance "+T[sid].n+"."}<button class="link" data-act="unextra" data-id="${id}">Retirer</button></p>`:""}${swo?`<p class="swn">À la place de ${EX[swo.o].n.toLowerCase()}${swo.day?", pour cette séance":""}.<button class="link" data-act="unswap" data-id="${swo.o}">Remettre</button></p>`:""}
@@ -777,7 +785,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="8 déc. 2026, fin de séance";
+const VY_VER="9 déc. 2026, ajout d’exercice";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -1012,7 +1020,7 @@ function exDef(x){const r=x.ref&&EX[x.ref]&&!EX[x.ref].c?EX[x.ref]:null,n=esc(x.
 if(!r)return{c:1,g:x.g||"Autre",n,eq:"",r:"",x:"",h:null,tm:x.tm?1:0};
 if(x.hm)return{c:1,ref:x.ref,hm:1,tm:x.tm||r.h.t?1:0,g:r.g,n,eq:"",r:"",x:r.h.x,h:null,u:r.h.u};
 return{c:1,ref:x.ref,g:r.g,n,eq:r.eq,r:r.r,x:r.x,h:r.h,u:r.u,tm:x.tm?1:0}}
-function syncCustom(){Object.keys(T).forEach(k=>{if(T[k].c)delete T[k]});Object.keys(EX).forEach(k=>{if(EX[k].c)delete EX[k]});const C=S.custom;if(!C||!Array.isArray(C.days))return;
+function syncCustom(){Object.keys(T).forEach(k=>{if(T[k].c)delete T[k]});Object.keys(EX).forEach(k=>{if(EX[k].c&&!EX[k].ux)delete EX[k]});const C=S.custom;if(!C||!Array.isArray(C.days))return;
 Object.entries(C.ex||{}).forEach(([id,x])=>{if(/^u_/.test(id))EX[id]=exDef(x)});
 if(C.on)C.days.forEach((s,i)=>{T["c"+i]={c:1,n:esc(s.n),t:s.t||autoType({n:s.n,items:s.items.map(x=>({n:(C.ex[x.id]||{}).n||"",ref:(C.ex[x.id]||{}).ref}))}),e:s.items.map(x=>x.id).filter(id=>EX[id]),it:s.items}})}
 function restTxt(r){return r>=120&&r%30===0?(r%60?Math.floor(r/60)+" min 30":r/60+" min"):r+" s"}
@@ -1249,24 +1257,54 @@ function unswap(o){const w=SW(),dk=dateKey(view.day);if(w.d[dk]&&w.d[dk][o])dele
 // ===== Ajouter un exercice à une séance =====
 const GORD=["Pecs","Dos","Épaules","Biceps","Triceps","Avant-bras","Jambes","Ischios","Fessiers","Mollets","Abdos"];
 const XT=()=>{const w=S.extra||(S.extra={});w.p=w.p||{};w.d=w.d||{};return w};
-function withExtras(list,sid,dk){const w=S.extra||{},add=[...((w.p||{})[sid]||[]),...((dk&&w.d&&w.d[dk])||[])],out=list.slice();add.forEach(id=>{if(EX[id]&&!out.includes(id))out.push(id)});return out}
+function regUx(){const u=(S.extra&&S.extra.u)||{};Object.keys(u).forEach(id=>{if(!EX[id]||!EX[id].ux)EX[id]={c:1,ux:1,g:u[id].g||"Autre",n:esc(u[id].n),eq:"",r:"",x:"",h:null}})}
+function withExtras(list,sid,dk){regUx();const w=S.extra||{},add=[...((w.p||{})[sid]||[]),...((dk&&w.d&&w.d[dk])||[])],out=list.slice();add.forEach(id=>{if(EX[id]&&!out.includes(id))out.push(id)});return out}
 function extraOf(id,sid,dk){const w=S.extra||{};if(dk&&w.d&&(w.d[dk]||[]).includes(id))return{day:1};if(((w.p||{})[sid]||[]).includes(id))return{day:0};return null}
 const IC_PLUS2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
-const ADX={scope:"d",g:"Dos"};
-function addList(){const sid=plan()[view.day],dk=dateKey(view.day),cur=sid?session(sid,dk).list:[],pe=painEx();
-return Object.keys(EX).filter(id=>{const e=EX[id];return !e.c&&!e.np&&e.g===ADX.g&&!cur.includes(id)&&!pe.has(id)&&!(e.alt&&pe.has(e.ref))}).sort((a,b)=>(EX[a].alt?1:0)-(EX[b].alt?1:0))}
-function addSheetHTML(){const sid=plan()[view.day],L=addList();
-return `<p class="pad-t">Ajouter un exercice</p><p class="s mut" style="margin:4px 0 12px">Il s’ajoute à la fin de ta séance ${T[sid]?T[sid].n:""}, avec ses séries à noter.</p>
+const ADX={scope:"d",g:"Tous",mv:"",pos:"",q:""};
+// mouvement (pousser / tirer / autre), position et mots simples pour retrouver une machine sans connaître son nom
+const XM={squat:["p","debout","barre sur les epaules plier les genoux s accroupir cage"],presse:["p","assis","machine jambes pousser la plateforme avec les pieds dossier incline"],fentes:["p","debout","grand pas en avant genou vers le sol marcher halteres"],legext:["p","assis","machine assis tendre les jambes rouleau devant les chevilles devant des cuisses"],legcurl:["t","allonge","machine allonge sur le ventre plier les jambes rouleau derriere les chevilles arriere des cuisses"],rdl:["t","debout","barre se pencher en avant dos plat arriere des cuisses"],hipthrust:["p","allonge","haut du dos sur un banc barre sur les hanches monter le bassin fesses"],mollets:["p","debout","machine epaules sous les coussins monter sur la pointe des pieds"],dc:["p","allonge","allonge sur un banc pousser la barre poitrine"],dcinc:["p","allonge","banc incline pousser les halteres poitrine"],pecdeck:["p","assis","machine assis fermer les bras devant soi papillon poitrine"],tirage:["t","assis","poulie haute tirer la barre vers le bas genoux bloques sous les boudins"],rowing:["t","assis","poulie basse assis pieds cales tirer la poignee vers le ventre cable"],rowhaltere:["t","debout","genou sur un banc tirer un haltere vers la hanche un bras"],devmil:["p","assis","pousser les halteres au dessus de la tete"],elevlat:["a","debout","lever les bras sur les cotes halteres"],facepull:["t","debout","poulie haute corde tirer vers le visage"],curl:["t","debout","plier les bras halteres"],pushdown:["p","debout","poulie haute corde pousser vers le bas tendre les bras"],curlpoignet:["a","assis","avant bras sur les cuisses plier les poignets"],curlinv:["t","debout","plier les bras mains vers le bas barre"],crunch:["a","autre","a genoux poulie haute corde enrouler le buste ventre"],releves:["a","autre","appui sur les avant bras dos contre le dossier lever les jambes chaise romaine"],gainage:["a","autre","a genoux rouler la roue au sol"],
+tractass:["t","autre","machine genoux sur une plateforme contrepoids monter"],tractions:["t","autre","suspendu a une barre monter le menton"],tirconv:["t","assis","machine poignees au dessus de la tete tirer vers le bas"],pullover:["t","allonge","allonge sur un banc haltere derriere la tete"],tirbras:["t","debout","poulie haute bras tendus ramener la barre vers les cuisses"],rowbarre:["t","debout","penche en avant tirer la barre vers le ventre"],rowmach:["t","assis","machine poitrine contre un appui tirer les poignees vers soi"],rowtbar:["t","debout","penche barre en t tirer vers la poitrine"],rowinc:["t","allonge","ventre sur un banc incline tirer les halteres"],chestpress:["p","assis","machine assis pousser les poignees devant soi poitrine"],dchalt:["p","allonge","allonge sur un banc pousser les halteres"],dcsmith:["p","allonge","barre guidee banc incline"],ecartecable:["p","debout","deux poulies hautes ramener les bras devant soi"],ecartehalt:["p","allonge","allonge ouvrir et fermer les bras halteres"],shpress:["p","assis","machine assis pousser les poignees au dessus de la tete epaules"],elevcable:["a","debout","poulie basse lever le bras sur le cote"],oiseau:["t","debout","penche en avant ouvrir les bras halteres arriere des epaules"],reversefly:["t","assis","face a la machine pec deck ouvrir les bras vers l arriere"],curlbarre:["t","debout","plier les bras barre ondulee"],curlpoulie:["t","debout","poulie basse plier les bras"],extpoignet:["a","assis","avant bras sur les cuisses relever les poignets"],curlmarteau:["t","debout","plier les bras pouces vers le haut halteres"],dips:["p","autre","barres paralleles descendre et remonter suspendu"],skull:["p","allonge","allonge barre vers le front tendre les bras"],exttri:["p","assis","haltere derriere la tete tendre les bras vers le haut"],hacksquat:["p","debout","machine dos contre un dossier epaules sous les coussins plier les genoux"],squatsmith:["p","debout","barre guidee plier les genoux"],goblet:["p","debout","haltere contre la poitrine s accroupir"],bulgare:["p","debout","pied arriere pose sur un banc descendre le genou"],legcurlass:["t","assis","machine assis plier les jambes vers le bas"],kickback:["p","debout","sangle a la cheville poulie basse pousser la jambe vers l arriere fesses"],glutemach:["p","allonge","dos au sol barre sur les hanches monter le bassin"],mollassis:["p","assis","machine assis genoux sous les coussins pointe des pieds"],mollpresse:["p","assis","presse pousser avec la pointe des pieds"],crunchmach:["a","assis","machine assis enrouler le buste ventre"],relgenoux:["a","autre","suspendu a une barre lever les jambes"]};
+const MVN={p:"pousser pousse",t:"tirer tire",a:""},POSN={assis:"assis",debout:"debout",allonge:"allonge couche",autre:"a genoux suspendu"};
+const STOPW=new Set("de la le les du des a au aux on je j l d un une et sur avec pour en ou qui que se ce c est sa son ses mes ma mon il elle tu te un fait faire genre truc".split(" "));
+const stem=w=>w.length>5?w.slice(0,w.length-2):w.length>4?w.slice(0,4):w;
+function adxCur(){const sid=plan()[view.day],dk=dateKey(view.day);return sid?session(sid,dk).list:[]}
+function adxOk(id,cur,pe){const e=EX[id];return e&&(!e.c||e.ux)&&!e.np&&!cur.includes(id)&&!pe.has(id)&&!(e.alt&&pe.has(e.ref))}
+function addList(){const cur=adxCur(),pe=painEx();
+return Object.keys(EX).filter(id=>{const e=EX[id],m=XM[id]||[];return !e.c&&adxOk(id,cur,pe)&&(ADX.g==="Tous"||e.g===ADX.g)&&(!ADX.mv||m[0]===ADX.mv)&&(!ADX.pos||m[1]===ADX.pos)}).sort((a,b)=>(EX[a].alt?1:0)-(EX[b].alt?1:0)||GORD.indexOf(EX[a].g)-GORD.indexOf(EX[b].g))}
+// recherche : nom exact ou synonyme reconnu d'abord, puis mots simples (machine, position, geste, muscle)
+function adxSearch(q){const n=ckey(q);if(n.length<2)return[];const cur=adxCur(),pe=painEx(),sc={},hit=matchEx(q),gq=guessG(n),toks=n.split(" ").filter(t=>t.length>1&&!STOPW.has(t));
+Object.keys(EX).forEach(id=>{if(!adxOk(id,cur,pe))return;const e=EX[id],m=XM[id]||["","",""],nm=ckey(unesc(e.n)),txt=" "+[nm,ckey(e.eq),ckey(e.g),m[2],MVN[m[0]]||"",POSN[m[1]]||""].join(" ")+" ";let s=0;
+if(nm===n)s+=100;else if(nm.includes(n))s+=40;
+if(hit&&(hit.ref===id||e.ref===hit.ref&&!e.ux))s+=hit.ref===id?60:25;
+let k=0;toks.forEach(t=>{const st=stem(t);if(txt.includes(" "+t+" "))k+=2;else if(txt.includes(" "+st))k+=1});if(toks.length)s+=k*6/toks.length+(k?k:0);
+if(gq!=="Autre"&&e.g===gq)s+=4;if(e.alt)s-=.5;if(s>=6)sc[id]=s});
+return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,8)}
+function adxCard(x){const th=thumb(x,false),e=EX[x];return `<button class="adx-c" data-act="adx-pick" data-id="${x}"><span class="adx-i">${th?`<img src="${th}" alt="" loading="lazy">`:IC.dumb}</span><b>${e.n}</b><span>${e.ux?"Ajouté par toi":e.eq}</span></button>`}
+function adxRes(){const q=ADX.q.trim();if(!q){const L=addList();return L.length?`<div class="adx-g">${L.map(adxCard).join("")}</div>`:`<p class="s mut">Aucun exercice ne correspond, ou ils sont déjà dans ta séance. Change un filtre.</p>`}
+const R=adxSearch(q),raw=esc(q.slice(0,60)),hm=matchEx(q),cur=adxCur(),inS=hm&&cur.find(id=>id===hm.ref||EX[id].ref===hm.ref&&!EX[id].ux&&ckey(unesc(EX[id].n))===ckey(q))||(hm&&cur.includes(hm.ref)?hm.ref:null);
+return (inS?`<p class="note" style="margin:0 0 8px">${EX[inS].n} est déjà dans ta séance.</p>`:"")+(R.length?`<p class="acc-t">${R.length>1?"C’est peut-être :":"C’est sûrement :"}</p><div class="adx-g">${R.map(adxCard).join("")}</div>`:`<p class="s mut">Je ne reconnais pas cet exercice. Essaie de décrire la machine avec tes mots (ex. : « assis, je pousse avec les jambes »), ou ajoute-le tel quel.</p>`)+
+(q.length>=3?`<button class="btn ghost addx" data-act="adx-raw" style="width:100%;margin-top:12px">${IC_PLUS2}Ajouter « ${raw} » tel quel</button><p class="note" style="margin-top:6px">Sans photo ni fiche, avec un lien vers des vidéos et ses séries à noter.</p>`:"")}
+function addSheetHTML(){const sid=plan()[view.day],sn=sid?sesName(sid):"",f=!!ADX.q.trim();
+const seg=(act,cur,opts)=>`<div class="seg adx-seg" role="group">${opts.map(([k,l])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
+return `<p class="pad-t">Ajouter un exercice</p><p class="s mut" style="margin:4px 0 12px">Il s’ajoute à la fin de ta séance ${sn}, avec ses séries à noter.</p>
 <div class="seg" role="group" aria-label="Durée de l’ajout" style="margin:0 0 6px">${[["d","Juste cette séance"],["p","À chaque fois"]].map(([k,l])=>`<button data-act="adx-scope" data-v="${k}" aria-pressed="${ADX.scope===k}">${l}</button>`).join("")}</div>
-<p class="note" id="adx-n" style="margin:0 0 12px">${ADX.scope==="p"?`Il reviendra à chaque séance ${T[sid]?T[sid].n:""}, jusqu’à ce que tu le retires.`:"Seulement pour cette séance."}</p>
-<div class="chips" role="group" aria-label="Muscles" style="margin-bottom:12px">${GORD.map(g=>`<button class="chip" data-act="adx-g" data-v="${g}" aria-pressed="${ADX.g===g}">${g}</button>`).join("")}</div>
-<div class="alts adx-l">${L.map(x=>`<button class="altb" data-act="adx-pick" data-id="${x}">${thumb(x,false)?`<img src="${thumb(x,false)}" alt="" loading="lazy">`:`<i>${IC.dumb}</i>`}<span class="altt"><b>${EX[x].n}</b><span>${EX[x].eq}</span></span></button>`).join("")||`<p class="s mut">Tous les exercices de ce groupe sont déjà dans ta séance.</p>`}</div>
-<button class="btn ghost" data-act="is-close" style="width:100%;margin-top:10px">Annuler</button>`}
-function addSheet(){ADX.scope="d";const el=$("#isheet");if(!el)return;el.dataset.mode="adx";el.setAttribute("aria-label","Ajouter un exercice");el.querySelector(".is-panel").innerHTML=nb(addSheetHTML());el.hidden=false}
+<p class="note" id="adx-n" style="margin:0 0 14px">${ADX.scope==="p"?`Il reviendra à chaque séance ${sn}, jusqu’à ce que tu le retires.`:"Seulement pour cette séance."}</p>
+<label class="adx-s"><span class="sr">Nom ou description de l’exercice</span><input id="adx-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Nom ou description de l’exercice" value="${esc(ADX.q)}"></label><p class="note" style="margin:-8px 0 12px">Ex. : « pec deck », ou « assis, je tire vers le bas ».</p>
+<div id="adx-f"${f?" hidden":""}><p class="acc-t">Tu ne connais pas le nom ? Trouve la machine en photo</p>
+<div class="chips" role="group" aria-label="Muscle" style="margin-bottom:10px">${["Tous",...GORD].map(g=>`<button class="chip" data-act="adx-g" data-v="${g}" aria-pressed="${ADX.g===g}">${g}</button>`).join("")}</div>
+<p class="adx-l">Le geste</p>${seg("adx-mv",ADX.mv,[["","Tous"],["p","Je pousse"],["t","Je tire"],["a","Autre"]])}
+<p class="adx-l">La position</p>${seg("adx-pos",ADX.pos,[["","Toutes"],["assis","Assis"],["debout","Debout"],["allonge","Allongé"],["autre","Autre"]])}</div>
+<div id="adx-res">${adxRes()}</div>
+<button class="btn ghost" data-act="is-close" style="width:100%;margin-top:12px">Annuler</button>`}
+function addRaw(){const q=ADX.q.trim().slice(0,60);if(q.length<3)return;const w=XT();w.u=w.u||{};const n=ckey(q),ex=Object.keys(w.u).find(k=>ckey(w.u[k].n)===n);let id=ex;
+if(!id){const g0=guessG(n);id="ux_"+n.replace(/[^a-z0-9]+/g,"_").slice(0,30)+"_"+Date.now().toString(36).slice(-4);w.u[id]={n:cap(q),g:g0!=="Autre"?g0:ADX.g!=="Tous"?ADX.g:"Autre"}}
+regUx();addPick(id)}
+function addSheet(){ADX.scope="d";ADX.q="";const el=$("#isheet");if(!el)return;el.dataset.mode="adx";el.setAttribute("aria-label","Ajouter un exercice");el.querySelector(".is-panel").innerHTML=nb(addSheetHTML());el.hidden=false}
 function addRefresh(){const p=$("#isheet .is-panel"),y=p?p.scrollTop:0;if(p){p.innerHTML=nb(addSheetHTML());p.scrollTop=y}}
 function addPick(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(ADX.scope==="p")(w.p[sid]=w.p[sid]||[]).push(id);else(w.d[dk]=w.d[dk]||[]).push(id);
 const lim=dateKey(-14);Object.keys(w.d).forEach(k=>{if(k<lim||!w.d[k].length)delete w.d[k]});w._t=Date.now();closeSheet();save();render();
-flash(`${EX[id].n} ajouté${ADX.scope==="p"?` à chaque séance ${unesc(T[sid].n)}`:" à cette séance"}`);setTimeout(()=>{const a=[...document.querySelectorAll("#app article.card")].pop();if(a)a.scrollIntoView({behavior:"smooth",block:"center"})},80)}
+flash(`${unesc(EX[id].n)} ajouté${ADX.scope==="p"?` à chaque séance ${unesc(sesName(sid))}`:" à cette séance"}`);setTimeout(()=>{const a=[...document.querySelectorAll("#app article.card")].pop();if(a)a.scrollIntoView({behavior:"smooth",block:"center"})},80)}
 function unextra(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(w.d[dk]&&w.d[dk].includes(id))w.d[dk]=w.d[dk].filter(x=>x!==id);else if(w.p[sid])w.p[sid]=w.p[sid].filter(x=>x!==id);w._t=Date.now();save();render();flash(`${EX[id].n} retiré de la séance`)}
 // ===== Couleur d'accent : choisie dans le Profil, enregistrée avec le compte =====
 const ACCENTS=[["orange","Orange","#FF7900"],["rose","Rose","#FF5FA8"],["violet","Violet","#A78BFA"],["bleu","Bleu","#38BDF8"]];
@@ -1404,10 +1442,12 @@ function sesName(sid){if(!sid)return "";if(isCustom()){const i=+String(sid).slic
 function dayMoveSheet(){const from=view.day,w=plan(),sid=w[from];if(!sid)return;const el=$("#isheet");if(!el)return;el.dataset.mode="mvd";el.setAttribute("aria-label","Changer le jour de la séance");
 el.querySelector(".is-panel").innerHTML=nb(`<p class="pad-t">Déplacer : ${esc(sesName(sid))}</p><p class="s mut" style="margin:4px 0 12px">Choisis le nouveau jour. Si une séance y est déjà prévue, les deux échangent leur place.</p>
 <div class="mvd-l">${JOURS.map((j,i)=>i===from?"":`<button type="button" class="mvd-o" data-act="mvd" data-to="${i}"><b>${j}</b><span>${w[i]?esc(sesName(w[i]))+" : échange":"Repos : la séance y va"}</span></button>`).join("")}</div>`);el.hidden=false}
+// les exercices ajoutés et les machines changées « pour cette séance » sont rangés par date : ils suivent la séance quand elle change de jour
+function moveDayMods(from,to){const kf=dateKey(from),kt=dateKey(to);[S.extra,S.swaps].forEach(w=>{if(!w||!w.d)return;const a=w.d[kf],b=w.d[kt];if(!a&&!b)return;if(b)w.d[kf]=b;else delete w.d[kf];if(a)w.d[kt]=a;else delete w.d[kt];w._t=Date.now()})}
 function dayMove(from,to){if(from===to)return;const w=plan(),a=w[from],b=w[to];if(!a)return;const na=sesName(a),nb2=sesName(b);
 if(isCustom()){const C=S.custom,sa=C.days.find(s=>s.d===from),sb=C.days.find(s=>s.d===to);if(!sa)return;sa.d=to;if(sb)sb.d=from;C.days.sort((x,y)=>x.d-y.d);C._t=Date.now();syncCustom()}
 else{const p=S.profile,m=Object.assign({},planMap(p));if(b){m[from]=b;m[to]=a}else{delete m[from];m[to]=a;p.jours=Object.keys(m).map(Number).sort((x,y)=>x-y)}p.pl=m;p._t=Date.now()}
-view.swap={};view.day=to;save();closeSheet();render();window.scrollTo(0,0);flash(b?`${na} passe au ${WD[to]}, ${nb2} au ${WD[from]}`:`${na} passe au ${WD[to]}`)}
+moveDayMods(from,to);view.swap={};view.day=to;save();closeSheet();render();window.scrollTo(0,0);flash(b?`${na} passe au ${WD[to]}, ${nb2} au ${WD[from]}`:`${na} passe au ${WD[to]}`)}
 // appui long sur un jour de la rangée : on prend la séance pour la déplacer
 let __lpT=0,__lpDone=false,__lpXY=null;
 document.addEventListener("pointerdown",ev=>{const b=ev.target.closest&&ev.target.closest('.days [data-act="day"]');if(!b)return;__lpDone=false;__lpXY=[ev.clientX,ev.clientY];clearTimeout(__lpT);__lpT=setTimeout(()=>{const d=+b.dataset.d;if(!plan()[d])return;__lpDone=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}view.dmv={from:d};render()},450)},{passive:true});
@@ -1520,6 +1560,9 @@ else if(a==="chg"){swapSheet(b.dataset.id)}
 else if(a==="adx"){addSheet()}
 else if(a==="adx-scope"){ADX.scope=b.dataset.v;addRefresh()}
 else if(a==="adx-g"){ADX.g=b.dataset.v;addRefresh()}
+else if(a==="adx-mv"){ADX.mv=b.dataset.v;addRefresh()}
+else if(a==="adx-pos"){ADX.pos=b.dataset.v;addRefresh()}
+else if(a==="adx-raw"){addRaw()}
 else if(a==="adx-pick"){addPick(b.dataset.id)}
 else if(a==="unextra"){unextra(b.dataset.id)}
 else if(a==="swx-scope"){SWX.scope=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const n=$("#swx-n");if(n)n.textContent=SWX.scope==="p"?"Il prendra sa place dans toutes tes séances, jusqu’à ce que tu le remettes.":"Seulement pour cette séance."}
@@ -1573,7 +1616,7 @@ else if(a==="reset"){$("#dz").innerHTML=`<p class="s">Ton profil et ton suivi se
 else if(a==="reset2"){S={profile:null,logs:{},hist:{},ratings:{},weights:[],kcalAdj:0,lastAdj:null,start:null};try{localStorage.removeItem(KEY)}catch(e){}view.mode=null;location.hash="";render();window.scrollTo(0,0)}
 });
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="rap-min"||t.id==="rap-ton"){const c=rapCfg();if(t.id==="rap-min")c.min=+t.value;else c.ton=t.value;rapSave(c);const e=$("#rap-ex");if(e)e.innerHTML=nb(rapExample(c));if(c.on){rapSay("Enregistrement…");rapSync().then(()=>{const c2=rapCfg();rapSay(c2.err?"Pas encore enregistré sur le serveur.":"Enregistré.")})}return}if(t.id==="imp-file"){runOCR(t.files&&t.files[0]);t.value="";return}if(t.dataset&&t.dataset.f&&t.closest("#imp-ed")){impField(t);impRefresh(t);return}if(t.dataset&&t.dataset.kg){const id=t.dataset.kg,lg=logOf(id);lg.kg=t.value.replace(",",".").trim();histSet(id,{kg:lg.kg||undefined,feel:lg.feel});save()}});
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q"){view.q=t.value;drawEx()}else if(t.id==="imp-txt"&&view.imp){view.imp.raw=t.value}else if(t.dataset&&t.dataset.f&&t.dataset.f!=="d"&&t.closest("#imp-ed"))impField(t)});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="adx-q"){ADX.q=t.value;const r=$("#adx-res"),f=$("#adx-f");if(r)r.innerHTML=nb(adxRes());if(f)f.hidden=!!t.value.trim()}else if(t.id==="q"){view.q=t.value;drawEx()}else if(t.id==="imp-txt"&&view.imp){view.imp.raw=t.value}else if(t.dataset&&t.dataset.f&&t.dataset.f!=="d"&&t.closest("#imp-ed"))impField(t)});
 document.addEventListener("paste",ev=>{if(location.hash!=="#importer"||!view.imp)return;const it=[...((ev.clipboardData&&ev.clipboardData.items)||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!it)return;ev.preventDefault();runOCR(it.getAsFile())});
 ["dragover","dragleave","drop"].forEach(tp=>document.addEventListener(tp,ev=>{const z=ev.target.closest&&ev.target.closest("#imp-drop");if(!z)return;ev.preventDefault();z.classList.toggle("over",tp==="dragover");if(tp==="drop"){const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)runOCR(f)}}));
 document.addEventListener("submit",ev=>{if(ev.target.id==="af"){ev.preventDefault();submitAuth(ev.target);return}if(ev.target.id!=="pf")return;ev.preventDefault();const mode=ev.target.dataset.mode,g=id=>{const el=$("#"+id);return el?el.value.trim():undefined};
@@ -1588,7 +1631,7 @@ else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("P
 else{render();flash("Profil enregistré, programme mis à jour")}});
 window.addEventListener("hashchange",()=>{view.dmv=null;render();window.scrollTo(0,0)});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet();restPopClose()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
-syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet,fxBurst,FX,session,dose,EX:()=>EX};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
+syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={view,ADX,adxSearch,addPick,dayMove,dateKey,render,parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet,fxBurst,FX,session,dose,EX:()=>EX};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACC.user){pullState();rapSyncSoon()}else if(ACC.pending)pushState()});
 }
