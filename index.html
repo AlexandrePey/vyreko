@@ -413,6 +413,122 @@ body.has-rest #app{padding-bottom:96px}
 
 .addx{width:100%;margin:4px 0 var(--sp-3);border-style:dashed}.addx svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;margin-right:6px;vertical-align:-3px}
 #isheet[data-mode=adx] .is-panel,#isheet[data-mode=swx] .is-panel{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+
+/* ===== Thèmes complets : chaque ambiance change aussi les polices, les formes, les boutons et les animations ===== */
+@font-face{font-family:"Bangers";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bangers.woff2) format("woff2")}
+@font-face{font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/vt323.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format("woff2")}
+
+/* --- MANGA : planche de BD, encre noire sur papier, cases à bord épais, onomatopées --- */
+:root[data-accent=manga]{color-scheme:light;--accent:#E8112D;--accent-2:#B80C22;--accent-active:#B80C22;--accent-rgb:232 17 45;--on-accent:#FFFFFF;
+ --bg:#F2EEE3;--bg-rgb:242 238 227;--surface:#FFFFFF;--surface-2:#F6F3EA;--border:#111111;--card-rgb:255 255 255;--card-a:.96;--hero-a:0;
+ --text:#111111;--text-2:#4F4B44;--accent-bg:rgb(232 17 45/.1);--glow:none;--success:#0F8A4B;
+ --font-display:"Bangers","Space Grotesk",system-ui,sans-serif;--ink:#111111}
+:root[data-accent=manga] body{background:var(--bg) radial-gradient(rgb(17 17 17/.10) 1.1px,transparent 1.3px) 0 0/9px 9px}
+:root[data-accent=manga] .ambient .px,:root[data-accent=manga] .ambient::after{display:none}
+:root[data-accent=manga] img[src*="horizontal-fond-sombre"]{content:url(brand/vyreko-horizontal.png)}
+:root[data-accent=manga] h1,:root[data-accent=manga] h2,:root[data-accent=manga] h3,:root[data-accent=manga] legend,:root[data-accent=manga] .pad-t{font-family:var(--font-display);font-weight:400;letter-spacing:.03em;text-shadow:none;line-height:1}
+:root[data-accent=manga] .hero h1{font-size:clamp(46px,13vw,64px);transform:rotate(-2deg);transform-origin:left;color:#111;-webkit-text-stroke:0;text-shadow:3px 3px 0 var(--accent)}
+:root[data-accent=manga] h3{font-size:24px}
+:root[data-accent=manga] .hero{background:#FFFFFF radial-gradient(rgb(232 17 45/.16) 1.4px,transparent 1.6px) 0 0/10px 10px;border:0;border-bottom:4px solid var(--ink);border-radius:0}
+:root[data-accent=manga] .hero p,:root[data-accent=manga] .hero .sub{text-shadow:none;color:#2b2925}
+:root[data-accent=manga] .card,:root[data-accent=manga] .metric,:root[data-accent=manga] .is-panel,:root[data-accent=manga] .restbar{background:#FFFFFF;border:3px solid var(--ink);border-radius:3px;box-shadow:6px 6px 0 var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-accent=manga] .card{margin-bottom:18px}
+:root[data-accent=manga] .btn,:root[data-accent=manga] .swap,:root[data-accent=manga] .chip,:root[data-accent=manga] .day,:root[data-accent=manga] .skg,:root[data-accent=manga] .schk,:root[data-accent=manga] input,:root[data-accent=manga] select,:root[data-accent=manga] textarea,:root[data-accent=manga] .altb,:root[data-accent=manga] .adx-c,:root[data-accent=manga] .acc-o{border:2.5px solid var(--ink);border-radius:3px;box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+:root[data-accent=manga] .btn{font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+:root[data-accent=manga] .btn.pri,:root[data-accent=manga] .chip[aria-pressed=true],:root[data-accent=manga] .schk[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--ink)}
+:root[data-accent=manga] .seg{border:2.5px solid var(--ink);border-radius:3px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+:root[data-accent=manga] .seg>*{border-radius:2px;color:#111}
+:root[data-accent=manga] .seg>[aria-pressed=true],:root[data-accent=manga] .seg>[aria-current=page]{background:#111;color:#fff}
+:root[data-accent=manga] .day[aria-pressed=true]{background:#111;color:#fff}
+:root[data-accent=manga] .btn:active,:root[data-accent=manga] .swap:active,:root[data-accent=manga] .chip:active,:root[data-accent=manga] .schk:active,:root[data-accent=manga] .day:active,:root[data-accent=manga] .adx-c:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+:root[data-accent=manga] .thumb{border:2.5px solid var(--ink);border-radius:3px}
+:root[data-accent=manga] .adv{position:relative;display:inline-block;background:#fff;color:#111;border:2.5px solid var(--ink);border-radius:18px;padding:8px 14px;margin-top:12px;font-weight:700}
+:root[data-accent=manga] .adv::before{content:"";position:absolute;left:22px;top:-11px;width:16px;height:16px;background:#fff;border-left:2.5px solid var(--ink);border-top:2.5px solid var(--ink);transform:skewX(25deg) rotate(20deg)}
+:root[data-accent=manga] nav.tabs{background:#FFFFFF;border-top:4px solid var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-accent=manga] nav.tabs a{color:#55514a;font-weight:700}
+:root[data-accent=manga] nav.tabs a[aria-current=page]{color:#111}
+:root[data-accent=manga] nav.tabs a[aria-current=page] .ic{background:var(--accent);color:#fff;border:2px solid #111;border-radius:3px}
+:root[data-accent=manga] #toast{background:#111;color:#fff;border-radius:3px;box-shadow:4px 4px 0 var(--accent);font-weight:700}
+:root[data-accent=manga] .banner{border:2.5px solid #111;border-radius:3px;background:#FFF7D6}
+:root[data-accent=manga] .ptabs-w.stuck{background:rgb(242 238 227/.96)}
+/* onomatopée qui jaillit d'une série validée */
+.onom{white-space:nowrap;position:fixed;z-index:60;pointer-events:none;font:400 34px/1 "Bangers",system-ui,sans-serif;letter-spacing:.04em;color:#FFE600;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:3px 3px 0 #111;padding:14px 22px;background:#E8112D;clip-path:polygon(50% 0,61% 22%,86% 6%,78% 34%,100% 42%,80% 58%,96% 84%,68% 74%,58% 100%,45% 78%,22% 96%,26% 70%,0 66%,18% 48%,2% 24%,30% 28%);animation:onom .8s cubic-bezier(.2,1.6,.4,1) forwards}
+.onom.big{font-size:58px;padding:34px 48px;left:50%!important;top:42%!important}
+@keyframes onom{0%{transform:translate(-50%,-50%) scale(.2) rotate(var(--r,-10deg));opacity:1}35%{transform:translate(-50%,-50%) scale(1.15) rotate(var(--r,-10deg))}70%{opacity:1}100%{transform:translate(-50%,-80%) scale(1) rotate(var(--r,-10deg));opacity:0}}
+.onom.big{animation-duration:1.6s}
+:root[data-accent=manga]:not(.calm) .schk[aria-pressed=true]{animation:mpunch .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes mpunch{0%{transform:scale(.7) rotate(-8deg)}100%{transform:none}}
+:root[data-accent=manga]:not(.calm) #app.pg-in{animation:mpage .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes mpage{0%{opacity:0;transform:translateX(46px) skewX(-7deg)}60%{opacity:1}100%{transform:none}}
+:root[data-accent=manga] .card.flash{animation:mshake .4s}
+:root[data-accent=manga] .card.flash::after{display:none}
+@keyframes mshake{0%,100%{transform:none}20%{transform:translate(-4px,2px) rotate(-.6deg)}40%{transform:translate(4px,-2px) rotate(.6deg)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
+
+/* --- TERMINAL : écran phosphore vert, police de console, fenêtres, lignes de balayage --- */
+:root[data-accent=terminal]{--text:#C9FFD9;--text-2:#62B57E;--on-accent:#021006;--surface:#03100A;--surface-2:#061A0E;--border:#1C5C33;--card-a:.82;--hero-a:.35;--accent-bg:rgb(57 255 122/.1);--glow:0 0 14px rgb(57 255 122/.45);
+ --font-display:"VT323","JetBrains Mono",ui-monospace,monospace;--font-ui:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--r-sm:0px;--r-md:0px;--r-lg:0px;--r-xl:0px;--r-full:0px}
+:root[data-accent=terminal] body{font-size:15px;letter-spacing:-.01em}
+:root[data-accent=terminal] .ambient .px{opacity:.35}
+:root[data-accent=terminal] body::after{content:"";position:fixed;inset:0;z-index:55;pointer-events:none;background:repeating-linear-gradient(0deg,rgb(0 0 0/.22) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 50%,transparent 60%,rgb(0 0 0/.55));mix-blend-mode:multiply}
+:root[data-accent=terminal]:not(.calm) body::after{animation:tflick 4s steps(1) infinite}
+@keyframes tflick{0%,100%{opacity:1}47%{opacity:.86}48%{opacity:1}83%{opacity:.92}}
+:root[data-accent=terminal] h1,:root[data-accent=terminal] h2,:root[data-accent=terminal] h3,:root[data-accent=terminal] legend,:root[data-accent=terminal] .pad-t{font-family:var(--font-display);font-weight:400;letter-spacing:.02em;color:#7DFFA4;text-shadow:0 0 8px rgb(57 255 122/.55);text-transform:uppercase;line-height:.95}
+:root[data-accent=terminal] .hero h1{font-size:clamp(50px,14vw,72px)}
+:root[data-accent=terminal] .hero h1::after{content:"_";margin-left:4px;color:var(--accent)}
+:root[data-accent=terminal]:not(.calm) .hero h1::after{animation:tblink 1s steps(1) infinite}
+@keyframes tblink{50%{opacity:0}}
+:root[data-accent=terminal] h3{font-size:26px}
+:root[data-accent=terminal] .card h3::before{content:"> ";color:var(--accent)}
+:root[data-accent=terminal] .hero{border:0;border-bottom:1px solid var(--border)}
+:root[data-accent=terminal] .card,:root[data-accent=terminal] .metric,:root[data-accent=terminal] .is-panel{position:relative;border:1px solid var(--border);border-top:22px solid #0B2A17;box-shadow:0 0 0 1px rgb(57 255 122/.05),0 0 24px rgb(57 255 122/.07)}
+:root[data-accent=terminal] .card::before,:root[data-accent=terminal] .is-panel::before{content:"● ● ●";position:absolute;top:-19px;left:10px;font:10px/1 var(--font-ui);letter-spacing:2px;color:#2F8F52}
+:root[data-accent=terminal] .btn,:root[data-accent=terminal] .swap,:root[data-accent=terminal] .chip,:root[data-accent=terminal] .day,:root[data-accent=terminal] .skg,:root[data-accent=terminal] .schk,:root[data-accent=terminal] .seg,:root[data-accent=terminal] input,:root[data-accent=terminal] select,:root[data-accent=terminal] textarea{border-radius:0;border-color:var(--border);font-family:var(--font-ui)}
+:root[data-accent=terminal] .btn{text-transform:uppercase;letter-spacing:.02em;font-size:12px;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+:root[data-accent=terminal] .btn.pri{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
+:root[data-accent=terminal] .btn.pri::before{content:"[";margin-right:6px;opacity:.7}
+:root[data-accent=terminal] .btn.pri::after{content:"]";margin-left:6px;opacity:.7}
+:root[data-accent=terminal] .btn:hover,:root[data-accent=terminal] .btn:active{background:var(--accent);color:var(--on-accent)}
+:root[data-accent=terminal]:not(.calm) .btn:active,:root[data-accent=terminal]:not(.calm) .schk:active,:root[data-accent=terminal]:not(.calm) .chip:active{animation:tglitch .25s steps(2)}
+:root[data-accent=terminal] .schk[aria-pressed=true]{box-shadow:var(--glow)}
+:root[data-accent=terminal] .adv{font-family:var(--font-ui);color:#7DFFA4}
+:root[data-accent=terminal] .adv::before{content:"$ ";color:var(--text-2)}
+:root[data-accent=terminal] nav.tabs{background:rgb(1 8 4/.96);border-top:1px solid var(--accent)}
+:root[data-accent=terminal] nav.tabs a{text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+:root[data-accent=terminal] nav.tabs a[aria-current=page]{color:var(--accent);text-shadow:0 0 8px rgb(57 255 122/.6)}
+:root[data-accent=terminal] nav.tabs a[aria-current=page] .ic{background:transparent;border:1px solid var(--accent);box-shadow:var(--glow)}
+:root[data-accent=terminal] #toast{background:#021006;color:var(--accent);border:1px solid var(--accent);border-radius:0;font-family:var(--font-ui);box-shadow:var(--glow)}
+:root[data-accent=terminal] #toast::before{content:"> "}
+:root[data-accent=terminal] .card.flash::after{display:none}
+:root[data-accent=terminal] .card.flash{animation:tglitch .35s steps(3)}
+@keyframes tglitch{0%{transform:translate(0);clip-path:inset(0 0 0 0);filter:none}25%{transform:translate(-3px,1px);clip-path:inset(10% 0 55% 0);filter:hue-rotate(60deg)}50%{transform:translate(3px,-1px);clip-path:inset(45% 0 20% 0)}75%{transform:translate(-1px,0);clip-path:inset(0 0 70% 0);filter:none}100%{transform:none;clip-path:inset(0 0 0 0)}}
+:root[data-accent=terminal]:not(.calm) #app.pg-in{animation:tpage .38s steps(6)}
+@keyframes tpage{0%{opacity:0;clip-path:inset(0 0 100% 0)}30%{opacity:1;transform:translateX(-4px);filter:hue-rotate(80deg)}60%{transform:translateX(3px);filter:none}100%{clip-path:inset(0 0 0 0);transform:none}}
+/* ligne de console qui s'écrit après une série validée */
+.tline{position:fixed;z-index:60;pointer-events:none;font:600 13px/1.3 "JetBrains Mono",ui-monospace,monospace;color:#39FF7A;background:rgb(1 8 4/.92);border:1px solid #39FF7A;padding:6px 10px;box-shadow:0 0 16px rgb(57 255 122/.4);white-space:nowrap;transform:translate(-100%,-50%);transition:opacity .4s}
+.tline.big{min-width:290px;font-size:17px;left:50%!important;top:42%!important;transform:translate(-50%,-50%);padding:14px 18px;white-space:pre-line;max-width:86vw;text-align:left}
+.tline.out{opacity:0}
+
+.amb-o[data-c=manga]{color:#111;background:#F2EEE3 radial-gradient(rgb(17 17 17/.12) 1px,transparent 1.2px) 0 0/7px 7px;border:2px solid #111}.amb-o[data-c=manga] .amb-s{color:#4F4B44}.amb-o[data-c=manga] .amb-n{font:400 18px/1 "Bangers",system-ui;letter-spacing:.04em}.amb-o[data-c=manga] .amb-v{background:repeating-conic-gradient(from 0deg at 50% 60%,#111 0 2deg,transparent 2deg 9deg),#fff;border:2px solid #111;border-radius:2px}
+.amb-o[data-c=terminal]{font-family:"JetBrains Mono",monospace;border-radius:0;border-color:#1C5C33}.amb-o[data-c=terminal] .amb-n{font:400 22px/1 "VT323",monospace;color:#7DFFA4;text-transform:uppercase}.amb-o[data-c=terminal] .amb-v{border-radius:0;background:repeating-linear-gradient(0deg,rgb(0 0 0/.35) 0 1px,transparent 1px 3px),linear-gradient(180deg,#0B2A17 0 10px,#03100A 10px);border:1px solid #1C5C33}
+
+/* minuteur de repos aux couleurs du thème */
+:root[data-accent=manga]{--rest:#E8112D;--rest-rgb:232 17 45}
+:root[data-accent=manga] .rp-card{background:#fff;border:4px solid #111;border-radius:4px;box-shadow:8px 8px 0 #111}
+:root[data-accent=manga] .rp-tr{stroke:rgb(17 17 17/.12)}:root[data-accent=manga] .rp-pg{filter:none}
+:root[data-accent=manga] .rp-t{color:#111;font-family:"Bangers",sans-serif;font-weight:400;letter-spacing:.02em}
+:root[data-accent=manga] .rp-b{border:2.5px solid #111;border-radius:3px;box-shadow:3px 3px 0 #111;background:#fff;color:#111;font-weight:800}
+:root[data-accent=manga] .rp-s,:root[data-accent=manga] .rp-h{color:#4F4B44}
+:root[data-accent=terminal]{--rest:#39FF7A;--rest-rgb:57 255 122}
+:root[data-accent=terminal] .rp-card{border-radius:0;background:rgb(2 10 5/.97);font-family:"JetBrains Mono",monospace}
+:root[data-accent=terminal] .rp-t{font-family:"VT323",monospace;font-weight:400;font-size:72px;color:#C9FFD9;text-shadow:0 0 12px rgb(57 255 122/.6)}
+:root[data-accent=terminal] .rp-b{border-radius:0;font-family:"JetBrains Mono",monospace;text-transform:uppercase;font-size:12px}
+:root[data-accent=terminal] .restbar,:root[data-accent=terminal] .restbar *{border-radius:0}
+:root[data-accent=manga] .amb-o{box-shadow:3px 3px 0 #111;border:2px solid #111;border-radius:3px}
+:root[data-accent=manga] .restbar .rp,:root[data-accent=manga] .restbar button{border-radius:3px}
+
+/* barre de repos : le texte se coupe proprement au lieu de passer sous les boutons */
+.rb-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden}.rb-s{display:block;max-width:100%}.rb-b{flex:none}
 </style>
 </head>
 <body>
@@ -785,7 +901,7 @@ function progCard(){const has=S.custom&&S.custom.days&&S.custom.days.length;
 if(isCustom())return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">Tu suis ton programme importé : ${jours().length} séances par semaine. Ta nutrition se cale dessus.</p></div><div class="acts"><button type="button" class="btn pri" data-act="iedit">Modifier</button><button type="button" class="btn" data-act="inew">Importer un autre</button><button type="button" class="btn ghost" data-act="ioff">Revenir au programme VYREKO</button></div></section>`;
 return `<section class="card imp-cta"><div><h3>Mon programme</h3><p class="s mut">${has?"Tu suis le programme VYREKO. Ton programme importé est gardé de côté.":"Tu suis le programme créé par VYREKO. Tu as déjà le tien ? Importe-le en texte, en photo ou à la main."}</p></div><div class="acts">${has?`<button type="button" class="btn pri" data-act="ion">Reprendre mon programme</button><button type="button" class="btn" data-act="inew">Importer un autre</button>`:`<button type="button" class="btn pri" data-act="inew">Importer mon programme</button>`}</div></section>`}
 // ===== Profil en onglets : Moi, Sport, Nutrition, Réglages =====
-const VY_VER="9 déc. 2026, nouvelles ambiances";
+const VY_VER="9 déc. 2026, thèmes Manga et Terminal";
 const PTABS=[["moi","Moi"],["sport","Sport"],["nut","Nutrition"],["reg","Réglages"]];
 const ptabOf=()=>PTABS.some(x=>x[0]===view.ptab)?view.ptab:"moi";
 function profPanels(p,pmc){const t=ptabOf(),P=(k,x)=>`<div class="pp" role="tabpanel" id="pp-${k}" aria-labelledby="pt-${k}" data-ptab="${k}"${k===t?"":" hidden"}>${x}</div>`;
@@ -1309,16 +1425,26 @@ function unextra(id){const w=XT(),sid=plan()[view.day],dk=dateKey(view.day);if(w
 // ===== Couleur d'accent : choisie dans le Profil, enregistrée avec le compte =====
 const ACCENTS=[["orange","Orange","#FF7900"],["rose","Rose","#FF5FA8"],["violet","Violet","#A78BFA"],["bleu","Bleu","#38BDF8"]];
 const AMBS=[["vice","Néon Vice","Soleil rétro et grille néon",["#FF3EA5","#FF8A3D","#2DE2E6"],"#160B24"],["bio","Bioluminescence","Forêt de nuit qui brille",["#22D3EE","#8B5CF6","#E879F9"],"#04141B"],["neo","Néo-Tokyo","Ville futuriste et néons",["#F2E52B","#FF2A6D","#05D9E8"],"#0B0A12"],["legende","Légende","Aventure, forêt et or ancien",["#E9C46A","#52B788","#2A6F97"],"#0C1510"],
-["brasier","Brasier","Braises et puissance, façon manga de combat",["#FF5A2B","#FFB020","#FF2E2E"],"#140806"],["manga","Manga","Lignes de vitesse et trames d’encre",["#FF2D3F","#FFFFFF","#FFD600"],"#0D0D0F"],["sakura","Sakura","Pétales de cerisier au crépuscule",["#FF8FB8","#FFC2D6","#9B7BFF"],"#170C17"],["terminal","Terminal","Pluie de code, film de hacker",["#39FF7A","#00C853","#B6FFCF"],"#030A05"],["monde","Autre monde","Spores, brume et éclairs rouges",["#E5383B","#3D5A80","#98C1D9"],"#070A12"],["hyper","Hyperespace","Saut dans les étoiles, space opera",["#6EC1FF","#B388FF","#FFFFFF"],"#02040C"]];
+["brasier","Brasier","Braises et puissance, façon manga de combat",["#FF5A2B","#FFB020","#FF2E2E"],"#140806"],["manga","Manga","Planche de BD : encre, cases et onomatopées",["#E8112D","#111111","#FFE600"],"#F2EEE3"],["sakura","Sakura","Pétales de cerisier au crépuscule",["#FF8FB8","#FFC2D6","#9B7BFF"],"#170C17"],["terminal","Terminal","Console de hacker : code, fenêtres, glitch",["#39FF7A","#00C853","#B6FFCF"],"#030A05"],["monde","Autre monde","Spores, brume et éclairs rouges",["#E5383B","#3D5A80","#98C1D9"],"#070A12"],["hyper","Hyperespace","Saut dans les étoiles, space opera",["#6EC1FF","#B388FF","#FFFFFF"],"#02040C"]];
 const accentOf=()=>{const c=S.profile&&S.profile.couleur;return ACCENTS.some(x=>x[0]===c)||AMBS.some(x=>x[0]===c)?c:"orange"};
-function applyAccent(){const c=accentOf(),r=document.documentElement;if(c==="orange"){if(r.dataset.accent)delete r.dataset.accent}else if(r.dataset.accent!==c)r.dataset.accent=c;try{localStorage.setItem("vy-couleur",c)}catch(e){}const A=AMBS.find(x=>x[0]===c),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",A?A[4]:"#0B0B0D")}
+function applyAccent(){const c=accentOf(),r=document.documentElement;r.classList.toggle("calm",!motionOK());if(c==="orange"){if(r.dataset.accent)delete r.dataset.accent}else if(r.dataset.accent!==c)r.dataset.accent=c;try{localStorage.setItem("vy-couleur",c)}catch(e){}const A=AMBS.find(x=>x[0]===c),mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",A?A[4]:"#0B0B0D")}
 function couleurCard(){const c=accentOf();return `<section class="card" id="couleurCard"><h3>Couleur et ambiance</h3><p class="s mut">Une couleur change les boutons et les repères. Une ambiance change aussi le fond et la lumière qui bouge. Le logo et l’icône restent orange.</p>
 <div role="radiogroup" aria-label="Couleur ou ambiance de l’appli"><p class="acc-t">Couleurs</p><div class="acc-l">${ACCENTS.map(([k,l,hx])=>`<button type="button" class="acc-o" role="radio" aria-checked="${k===c}" data-act="accent" data-c="${k}"><i style="background:${hx}"></i><span>${l}</span></button>`).join("")}</div>
 <p class="acc-t">Ambiances</p><div class="amb-l">${AMBS.map(([k,l,s,cs,bg])=>`<button type="button" class="amb-o" role="radio" aria-checked="${k===c}" data-act="accent" data-c="${k}" style="--amb-bg:${bg};--amb-1:${cs[0]};--amb-2:${cs[1]};--amb-3:${cs[2]}"><span class="amb-v" aria-hidden="true"></span><span class="amb-n">${l}</span><span class="amb-s">${s}</span></button>`).join("")}</div><div class="toggle" style="margin-top:var(--sp-3)"><span>Décor animé des ambiances</span><button class="sw" data-act="fx-tg" aria-pressed="${S.settings.fx!==false}" aria-label="Décor animé des ambiances"></button></div></div></section>`}
+// ===== Thèmes complets : effets propres à chaque thème (série validée, fin de séance, changement d'onglet) =====
+const motionOK=()=>{if(S.settings&&S.settings.fx===false)return false;try{return !matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return true}};
+const ONOM=["BAM !","POW !","YOSH !","BOOM !","DON !","GO !","ZING !","KRAK !"];
+function themeSetFx(btn,n){const k=accentOf();if(!btn||!motionOK())return;const r=btn.getBoundingClientRect();
+if(k==="manga"){const d=document.createElement("div");d.className="onom";d.textContent=fpick(ONOM);d.style.left=(r.left+r.width/2-40)+"px";d.style.top=(r.top-6)+"px";d.style.setProperty("--r",frnd(-14,10).toFixed(0)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+else if(k==="terminal"){termLine(`> série ${n} validée ✓`,r.left-10,r.top+r.height/2,false)}}
+function termLine(txt,x,y,big){const d=document.createElement("div");d.className="tline"+(big?" big":"");d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);let i=0;const it=setInterval(()=>{i++;d.textContent=txt.slice(0,i)+(i<txt.length?"█":"");if(i>=txt.length){clearInterval(it);setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),450)},big?1600:700)}},big?28:18)}
+function themeEnd(){const k=accentOf();if(!motionOK())return;if(k==="manga"){const d=document.createElement("div");d.className="onom big";d.textContent="SÉANCE K.O. !";d.style.setProperty("--r","-6deg");document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+else if(k==="terminal")termLine("> séance terminée.\n> toutes les séries : OK\n> bien joué.",0,0,true)}
+function themePage(){const a=$("#app");if(!a)return;a.classList.remove("pg-in");void a.offsetWidth;a.classList.add("pg-in");setTimeout(()=>a.classList.remove("pg-in"),500)}
 function ambPulse(card){fxBurst(4);if(card){card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),950)}const a=$(".ambient");if(!a)return;a.classList.remove("pulse");void a.offsetWidth;a.classList.add("pulse");clearTimeout(window.__ambT);window.__ambT=setTimeout(()=>a.classList.remove("pulse"),1200)}
 // ===== Fond vivant : parallaxe au défilement, chaleur qui monte avec les séries validées =====
 let __heat=-1;
-function setHeat(){const a=$(".ambient");if(!a)return;const all=document.querySelectorAll(".srows [data-act=set]"),dn=[...all].filter(x=>x.getAttribute("aria-pressed")==="true").length,v=all.length?dn/all.length:0;a.style.setProperty("--heat",v.toFixed(3));const hr=$("#app .hero");if(hr)hr.style.setProperty("--heat",v.toFixed(3));if(v===1&&__heat>-1&&__heat<1){a.classList.add("fire");fxBurst(32);setTimeout(()=>a.classList.remove("fire"),1800)}__heat=v}
+function setHeat(){const a=$(".ambient");if(!a)return;const all=document.querySelectorAll(".srows [data-act=set]"),dn=[...all].filter(x=>x.getAttribute("aria-pressed")==="true").length,v=all.length?dn/all.length:0;a.style.setProperty("--heat",v.toFixed(3));const hr=$("#app .hero");if(hr)hr.style.setProperty("--heat",v.toFixed(3));if(v===1&&__heat>-1&&__heat<1){a.classList.add("fire");fxBurst(32);themeEnd();setTimeout(()=>a.classList.remove("fire"),1800)}__heat=v}
 let __syT=0;window.addEventListener("scroll",()=>{if(__syT)return;__syT=requestAnimationFrame(()=>{__syT=0;const a=$(".ambient");if(a)a.style.setProperty("--sy",Math.round(window.scrollY))})},{passive:true});
 // ===== Cuisines du monde : préférences, tirage sans répétition sur 2 semaines, « Autre idée » =====
 const CUIS=[["fr","Française"],["med","Méditerranéenne"],["asie","Asiatique"],["inde","Indienne"],["orient","Orientale"],["mex","Mexicaine"]];
@@ -1388,12 +1514,12 @@ brasier:{mk(init){const W=FX.w,H=FX.h;return{x:frnd(0,W),y:init?frnd(0,H):H+frnd
 // Manga : lignes de vitesse qui palpitent autour du centre, trame d'encre, case d'impact à chaque série
 manga:{mk(){return{}},
  draw(c,W,H,t,dt,hx){const m=FX.m;if(!m.ln||m.w!==W){m.w=W;m.ln=Array.from({length:84},(_,i)=>({a:i/84*6.283+frnd(-.03,.03),w:frnd(1,9),ph:frnd(0,6.28)}));m.tt=0;
-  const s=document.createElement("canvas"),sz=Math.round(Math.min(W,H)*.9);s.width=s.height=sz;const g=s.getContext("2d");g.fillStyle="#FF2D3F";for(let y=0;y<sz;y+=11)for(let x=0;x<sz;x+=11){const d=Math.hypot(x-sz,y-sz)/sz;const r=Math.max(0,(1-d)*4.2);if(r>.3){g.beginPath();g.arc(x+(y/11%2?5.5:0),y,r,0,7);g.fill()}}m.ht=s}
+  const s=document.createElement("canvas"),sz=Math.round(Math.min(W,H)*.9);s.width=s.height=sz;const g=s.getContext("2d");g.fillStyle="#111111";for(let y=0;y<sz;y+=11)for(let x=0;x<sz;x+=11){const d=Math.hypot(x-sz,y-sz)/sz;const r=Math.max(0,(1-d)*4.2);if(r>.3){g.beginPath();g.arc(x+(y/11%2?5.5:0),y,r,0,7);g.fill()}}m.ht=s}
  m.imp=Math.max(0,(m.imp||0)-dt*1.6);m.tt+=dt;if(m.tt>.12){m.tt=0;m.ln.forEach(l=>{l.w=frnd(1,9);l.on=Math.random()<.7})}
- const cx=W/2,cy=H*.3,R0=Math.min(W,H)*(.2+.05*Math.sin(t*1.4))*(1-m.imp*.4),R1=Math.hypot(W,H),al=.07+hx*.08+m.imp*.35;c.fillStyle="#FFFFFF";
+ const cx=W/2,cy=H*.3,R0=Math.min(W,H)*(.2+.05*Math.sin(t*1.4))*(1-m.imp*.4),R1=Math.hypot(W,H),al=.045+hx*.05+m.imp*.22;c.fillStyle="#111111";
  for(const l of m.ln){if(!l.on)continue;const ca=Math.cos(l.a),sa=Math.sin(l.a),px=-sa,py=ca,w=l.w*(1+m.imp*1.5);c.globalAlpha=al;c.beginPath();c.moveTo(cx+ca*R0,cy+sa*R0);c.lineTo(cx+ca*R1+px*w*6,cy+sa*R1+py*w*6);c.lineTo(cx+ca*R1-px*w*6,cy+sa*R1-py*w*6);c.closePath();c.fill()}
  const hs=m.ht.width,dx=Math.sin(t*.3)*10;c.globalAlpha=.16+hx*.1;c.drawImage(m.ht,W-hs+dx,H-hs);c.save();c.translate(hs*.75,hs*.35);c.scale(-1,-1);c.globalAlpha=.08;c.drawImage(m.ht,-dx,0,hs*.75,hs*.75);c.restore();
- if(m.imp>0){c.globalAlpha=m.imp*.22;c.fillRect(0,0,W,H)}},
+ if(m.imp>0){c.globalAlpha=m.imp*.12;c.fillStyle="#E8112D";c.fillRect(0,0,W,H)}},
  burst(n){FX.m.imp=n>10?1:.55}},
 // Sakura : pétales qui tombent en tourbillonnant sous une lune rose, coup de vent à chaque série
 sakura:{mk(init){const W=FX.w,H=FX.h,top=Math.random()<.6;return{x:init?frnd(0,W):top?frnd(-40,W*.8):-20,y:init?frnd(0,H):top?-20:frnd(0,H*.6),vx:frnd(14,40),vy:frnd(22,50),rot:frnd(0,6.28),vr:frnd(-1.6,1.6),fl:frnd(1.5,3.5),ph:frnd(0,6.28),s:frnd(4.5,9),col:fpick(["#FFB7CF","#FF9EC0","#FFD6E4","#FFC2D6"])}},
@@ -1591,7 +1717,7 @@ else if(a==="mode"){view.mode=b.dataset.m;view.swap={};render()}
 else if(a==="swap"){view.swap[b.dataset.id]=!view.swap[b.dataset.id];render()}
 else if(a==="open"){const dt=b.closest("article").querySelector("details");dt.open=!dt.open}
 else if(a==="set"&&b.closest(".srows")){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),sk=setMig(lg),was=(lg.done||0)>=n;lg.done=was?n-1:n;
-if(!was){const bs=b.closest(".srows").querySelectorAll(".skg");for(let k=0;k<n;k++)if(!sk[k]){const sg=bs[k]&&bs[k].dataset.sug;sk[k]=sg?String(num(sg)):(sk[k]||"")}}setTop(id,lg);save();render();if(!was){const nb=document.querySelector('.srows [data-act=set][data-id="'+CSS.escape(id)+'"]');ambPulse(nb&&nb.closest(".card"));restAfterSet(b,n)}}
+if(!was){const bs=b.closest(".srows").querySelectorAll(".skg");for(let k=0;k<n;k++)if(!sk[k]){const sg=bs[k]&&bs[k].dataset.sug;sk[k]=sg?String(num(sg)):(sk[k]||"")}}setTop(id,lg);save();render();if(!was){const nb=document.querySelector('.srows [data-act=set][data-id="'+CSS.escape(id)+'"]');ambPulse(nb&&nb.closest(".card"));themeSetFx(nb,n);restAfterSet(b,n)}}
 else if(a==="skg"){const id=b.dataset.id,n=+b.dataset.n,lg=logOf(id),pv=prev(id),e=EX[id],cur=setVal(lg,n-1);
 openPad({title:`Série ${n} : ${e?(isHome(id)&&hv(id)?hv(id).n:e.n):""}`,label:`Charge de la série ${n}`,sub:pv&&pv.s&&pv.s.some(Boolean)?`Dernière fois : ${pv.s.filter(Boolean).map(x=>esc(kgs(num(x)))).join(" · ")} kg`:pv&&pv.kg?`Dernière fois : ${esc(kgs(num(pv.kg)))} kg${pv.feel==="facile"?", c’était facile":pv.feel==="dur"?", c’était dur":""}`:"Première fois : note la charge que tu prends",val:cur||b.dataset.sug,fresh:!!(cur||b.dataset.sug),base:cur||b.dataset.sug,steps:[-2.5,-1,1,2.5],
 ok:v=>{if(v!==""&&!(v>0&&v<=500))return "Indique une charge entre 0 et 500 kg.";const l=logOf(id),sk=setMig(l);while(sk.length<n)sk.push("");sk[n-1]=v===""?"":String(v);const bf=l.done||0;if(v!=="")l.done=Math.max(bf,n);setTop(id,l);save();render();if((l.done||0)>bf){const ck=b.closest(".srow")&&b.closest(".srow").querySelector(".schk");if(ck)restAfterSet(ck,n)}}})}
@@ -1687,7 +1813,7 @@ p._t=Date.now();const first=!S.profile;S.profile=p;if(first)S.start=TODAY;view.m
 if(mode==="step1"){if(perso&&!isCustom()){impInit({onboard:true});location.hash="importer"}else location.hash="affiner";window.scrollTo(0,0)}
 else if(mode==="step2"){location.hash="aujourdhui";window.scrollTo(0,0);flash("Programme ajusté à ton profil")}
 else{render();flash("Profil enregistré, programme mis à jour")}});
-window.addEventListener("hashchange",()=>{view.dmv=null;render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{view.dmv=null;render();window.scrollTo(0,0);themePage()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){endIntro();closeRecap();closeSheet();restPopClose()}const tb=ev.target.closest&&ev.target.closest(".ptabs [role=tab]");if(tb&&["ArrowLeft","ArrowRight","Home","End"].includes(ev.key)){ev.preventDefault();const i=PTABS.findIndex(x=>x[0]===tb.dataset.t),n=PTABS.length,j=ev.key==="Home"?0:ev.key==="End"?n-1:(i+(ev.key==="ArrowRight"?1:-1)+n)%n;setPtab(PTABS[j][0],true)}});
 syncCustom();if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__vy={FXM,fxSync,view,ADX,adxSearch,addPick,dayMove,dateKey,render,parseProgram,matchEx,syncCustom,nut,plan,dtype,S:()=>S,ACC,restStart,restSkip,restGet,fxBurst,FX,session,dose,EX:()=>EX};render();if(introOn())playIntro(true);else setTimeout(()=>openSheet(false),900);initDesktop();if(ACC.on)initAccount().then(()=>{render();rapSyncSoon()});
 window.addEventListener("online",()=>{refreshSync();if(ACC.user){pushState();pullState(true)}});window.addEventListener("offline",refreshSync);
